@@ -6,7 +6,7 @@ on:
   pull_request:
   workflow_dispatch:
 
-permission:
+permissions:
   contents: read
   packages: write
 
@@ -50,6 +50,6 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           docker tag relic:ci $IMAGE:latest
-          docker tag relic:ci $IMAGE:${{GITHUB_SHA::7}}
+          docker tag relic:ci $IMAGE:${GITHUB_SHA::7}
           docker push $IMAGE:latest
-          docker push $IMAGE:${{GITHUB_SHA::7}}
+          docker push $IMAGE:${GITHUB_SHA::7}
