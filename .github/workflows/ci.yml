@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permission:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/ramizass/relic
+
+jobs:
+  build-test-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      - name: Build the image
+        run: docker build -t relic:ci .
+
+      - name: Start a container
+        run: docker run -d --name relic -p 8080:80 relic:ci
+
+      - name: Smoke test
+        run: |
+          sleep 3
+          curl -fsS http://localhost:8080/ | grep -q "<title>relic</title>"
+          curl -fsSI http://localhost:8080/ | grep -qi "content-security-policy"
+          curl -fsSI http://localhost:8080/libs/p5.min.js | grep -qi "max-age=2592000"
+          echo "relic is up and sends the right headers"
+
+      - name: Show the container log
+        if: always()
+        run: docker logs relic
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish the image
+        if: github.event_name != 'pull_request'
+        run: |
+          docker tag relic:ci $IMAGE:latest
+          docker tag relic:ci $IMAGE:${{GITHUB_SHA::7}}
+          docker push $IMAGE:latest
+          docker push $IMAGE:${{GITHUB_SHA::7}}

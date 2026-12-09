@@ -1,5 +1,5 @@
 FROM nginx:stable-alpine
-
+LABEL org.opencontainers.image.source="https://github.com/ramizass/relic"
 # NGINX configuration
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 
