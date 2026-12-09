@@ -1,8 +1,12 @@
 # relic — signal effects for artwork (v2.0)
 
+[![CI](https://github.com/ramizass/relic/actions/workflows/ci.yml/badge.svg)](https://github.com/ramizass/relic/actions/workflows/ci.yml)
+
 ![relic screenshot](docs/screenshot.jpg)
 
 ▶ [Watch the demo](docs/relic-demo.mp4)
+
+🐳 Run it with Docker: `docker run -d -p 8080:80 ghcr.io/ramizass/relic:latest` → http://localhost:8080
 
 📒 [Build log](docs/build-log/README.md) — how relic was built, step by step and command by command
 
