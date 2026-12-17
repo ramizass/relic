@@ -18,7 +18,7 @@ Each stage is also shared on LinkedIn.
 | 04 | Docker: run relic in a container | done | [04-docker.md](04-docker.md) |
 | 05 | Nginx configuration and Docker Compose | done | [05-nginx-and-compose.md](05-nginx-and-compose.md) |
 | 06 | CI/CD with GitHub Actions, image on GHCR | done | [06-ci-cd.md](06-ci-cd.md) |
-| 07 | Deploy: Cloudflare Pages, then AWS (S3 + CloudFront) | next | — |
+| 07 | Deploy: Cloudflare Workers, then AWS (S3 + CloudFront) | in progress | [07-deploy.md](07-deploy.md) |
 | 08 | Backend (FastAPI + MongoDB Atlas) | planned | — |
 | 09 | Security scanning (Trivy) and monitoring | planned | — |
 | 10 | Kubernetes (kind / k3d), autoscaling and load tests | planned | — |

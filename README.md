@@ -4,6 +4,8 @@
 
 ![relic screenshot](docs/screenshot.jpg)
 
+🌐 **Live:** https://relic.sankaradewaa.workers.dev
+
 ▶ [Watch the demo](docs/relic-demo.mp4)
 
 🐳 Run it with Docker: `docker run -d -p 8080:80 ghcr.io/ramizass/relic:latest` → http://localhost:8080
