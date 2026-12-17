@@ -1,0 +1,11 @@
+.git
+.github
+docs
+nginx
+Dockerfile
+.dockerignore
+compose.yaml
+wrangler.jsonc
+.gitignore
+.gitattributes
+README.md
