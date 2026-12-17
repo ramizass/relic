@@ -1,5 +1,9 @@
 FROM nginx:stable-alpine
 LABEL org.opencontainers.image.source="https://github.com/ramizass/relic"
+
+# Pull in security fixes released after the base image was built
+RUN apk upgrade --no-cache
+
 # NGINX configuration
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 
