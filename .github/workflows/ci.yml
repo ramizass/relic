@@ -44,7 +44,7 @@ jobs:
 
       - name: Show the container log
         if: always()
-        run: docker logs relic
+        run: docker logs relic || echo "No container to show (an earlier step stopped the run)"
 
       - name: Log in to GitHub Container Registry
         if: github.event_name != 'pull_request'
