@@ -1,6 +1,6 @@
 # 07 — Deploy: Cloudflare Workers, then AWS (S3 + CloudFront)
 
-**Date:** 17 Dec 2026 · **Status:** part 1 (Cloudflare) done, part 2 (AWS) next
+**Date:** 17 Dec 2026 · **Status:** part 1 (Cloudflare) done, part 2 (AWS) postponed
 
 ## Goal
 
@@ -170,4 +170,5 @@ no CSP errors.
 
 ## Part 2 — AWS (S3 + CloudFront)
 
-Next.
+Postponed: AWS sign-up asked for a payment card (USD 1 verification hold), and an
+older AWS account may make a new one ineligible for the Free plan. To pick up later.
