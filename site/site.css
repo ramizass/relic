@@ -150,7 +150,7 @@ p, h1, h2, h3 { margin: 0; }
 /* =====================================================================
    Gallery
    ===================================================================== */
-.page-intro { padding: 72px 0 56px; }
+.page-intro { padding-top: 72px; padding-bottom: 56px; }
 .page-intro > * + * { margin-top: 20px; }
 .featured { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; padding-bottom: 88px; }
 .featured .media { aspect-ratio: 4 / 5; }
@@ -189,7 +189,7 @@ p, h1, h2, h3 { margin: 0; }
 /* =====================================================================
    About
    ===================================================================== */
-.about-intro { padding: 72px 0 88px; }
+.about-intro { padding-top: 72px; padding-bottom: 88px; }
 .about-intro > * + * { margin-top: 24px; }
 .row { display: flex; gap: 56px; align-items: center; }
 .row .text { flex: 1; }

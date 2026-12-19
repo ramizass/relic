@@ -2,7 +2,7 @@
 *.mp4
 !docs/*.mp4
 relic_*.png
-releak_*.png
+!site/media/*.mp4
 
 # OS and editor files
 Thumbs.db
