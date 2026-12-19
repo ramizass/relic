@@ -50,6 +50,7 @@ const Exporter = {
     this.busy = true;
     noLoop();                                         // freeze the live preview
     const startFrame = State.frame;
+    VideoLayers.pauseAll();                           // videos are moved frame by frame below
     const muxer = new Mp4Muxer.Muxer({
       target: new Mp4Muxer.ArrayBufferTarget(),
       video: { codec: 'avc', width: W, height: H, frameRate: fps },
@@ -66,6 +67,7 @@ const Exporter = {
     try {
       for (let i = 0; i < total; i++) {
         if (failed) throw failed;
+        await VideoLayers.seekAll(i % perLoop);
         Renderer.render(g, i % perLoop, { opaque: true });
         const frame = new VideoFrame(g.elt, {
           timestamp: Math.round((i * 1e6) / fps),
@@ -82,7 +84,7 @@ const Exporter = {
       await encoder.flush();
       if (failed) throw failed;
       muxer.finalize();
-      const name = `relic_${W}x${H}_${State.signal.loopSeconds * loops}s.mp4`;
+      const name = `relic_${W}x${H}_${+(State.signal.loopSeconds * loops).toFixed(1)}s.mp4`;
       downloadBlob(new Blob([muxer.target.buffer], { type: 'video/mp4' }), name);
       GlobalPanel.setStatus(`Saved ${name}`, false);
     } catch (e) {

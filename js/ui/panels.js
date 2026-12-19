@@ -34,7 +34,7 @@ const LayersPanel = {
     root.innerHTML = '';
     if (!State.layers.length) {
       const n = C.el('div', 'empty-note');
-      n.innerHTML = '<b>No layers yet</b>Each image you import becomes a layer. Transparent PNGs work best.';
+      n.innerHTML = '<b>No layers yet</b>Each image or video you import becomes a layer. Transparent PNGs work best.';
       root.appendChild(n);
       return;
     }
@@ -202,7 +202,7 @@ const Inspector = {
       n.style.padding = '0';
       n.innerHTML = State.layers.length
         ? '<b>No layer selected</b>Click a layer in the list or on the poster to edit it.'
-        : '<b>Nothing to edit yet</b>Import images first. Each one becomes a layer you can give an effect.';
+        : '<b>Nothing to edit yet</b>Import images or videos first. Each one becomes a layer you can give an effect.';
       root.appendChild(n);
       const row = C.el('div');
       C.button(row, 'Canvas settings →', () => App.setScope('poster'), 'link');
@@ -210,7 +210,10 @@ const Inspector = {
       return;
     }
     const index = State.layers.length - State.layers.indexOf(L);
-    this.header(root, L.name, `Layer ${String(index).padStart(2, '0')} · image ${L.src.width} × ${L.src.height}`);
+    const kind = L.video ? `video ${L.src.width} × ${L.src.height} · ${L.video.duration.toFixed(1)} s`
+      : L.missingVideo ? 'video · not connected' : `image ${L.src.width} × ${L.src.height}`;
+    this.header(root, L.name, `Layer ${String(index).padStart(2, '0')} · ${kind}`);
+    if (L.missingVideo) C.helper(root, `This video is not connected, so the layer shows a still frame. Import “${L.missingVideo}” again to reconnect it.`);
 
     // Effect card
     const card = C.el('div', 'effect-card');
@@ -347,7 +350,9 @@ const Inspector = {
       [State.signal.snrMin, State.signal.snrMax] = presets[mp.v];
       this.render();
     });
-    C.slider(mo, State.signal, 'loopSeconds', { label: 'Loop length', min: 2, max: 16, step: 1, unit: ' s' }, () => { State.frame = 0; });
+    const vm = VideoLayers.master();
+    if (vm) C.helper(mo, `Loop length follows the longest video (${vm.name}): ${State.signal.loopSeconds.toFixed(1)} s.`);
+    else C.slider(mo, State.signal, 'loopSeconds', { label: 'Loop length', min: 2, max: 16, step: 1, unit: ' s' }, () => { State.frame = 0; });
     this.snrRange(mo);
 
     // Overlays

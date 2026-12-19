@@ -22,25 +22,41 @@ const IO = {
   },
 
   async importFiles(fileList) {
-    const files = [...fileList].filter((f) => /image\/(png|jpeg|webp)/.test(f.type));
-    if (!files.length) { App.toast('Only PNG, JPG or WebP images can be imported.'); return; }
-    // Opening a project file by dropping it also works
-    App.toast(`Importing ${files.length} image(s)…`);
-    for (const f of files) {
+    const all = [...fileList];
+    const images = all.filter((f) => /image\/(png|jpeg|webp)/.test(f.type));
+    const videos = all.filter((f) => VideoLayers.isVideoFile(f));
+    const total = images.length + videos.length;
+    if (!total) { App.toast('Only PNG, JPG or WebP images and MP4 or WebM videos can be imported.'); return; }
+    App.toast(`Importing ${total} file(s)…`);
+    for (const f of images) {
       const url = await this.readAsDataURL(f);
       const img = await this.loadImageAsync(url);
       Layers.add(Layers.create(img, f.name.replace(/\.[^.]+$/, ''), url));
     }
+    let done = images.length, relinked = 0;
+    for (const f of videos) {
+      try {
+        // A video with the same file name as a disconnected layer reconnects it
+        const missing = State.layers.find((L) => L.missingVideo === f.name);
+        if (missing) { await VideoLayers.relink(missing, f); relinked++; }
+        else Layers.add(await VideoLayers.create(f));
+        done++;
+      } catch (e) {
+        console.error(e);
+        App.toast(`Could not open ${f.name}: ${e.message}.`);
+      }
+    }
+    if (videos.length) { VideoLayers.followLoop(); State.frame = 0; }
     App.refresh();
-    App.toast(`Imported ${files.length} image(s).`);
+    if (done) App.toast(relinked ? `Reconnected ${relinked} video(s).` : `Imported ${done} file(s).`);
   },
 
   // The example project shipped in projects/ (needs Live Server or a web host)
   async openExample() {
     if (State.layers.length && !confirm('Open the example project? Unsaved changes will be lost.')) return;
     try {
-      let res = await fetch('projects/divine-interference.relic.json');
-      if (!res.ok) res = await fetch('projects/divine-interference.releak.json');   // older file name
+      let res = await fetch('/projects/divine-interference.relic.json');
+      if (!res.ok) res = await fetch('/projects/divine-interference.releak.json');   // older file name
       if (!res.ok) throw new Error(res.status);
       await this.loadProject(await res.json());
       App.setProjectName('divine-interference');
@@ -64,6 +80,8 @@ const IO = {
         x: L.x, y: L.y, scale: L.scale, opacity: L.opacity, brightness: L.brightness,
         usePalette: L.usePalette, invert: L.invert, keyBlack: L.keyBlack, blend: L.blend,
         mode: L.mode, params: L.params, modifiers: L.modifiers,
+        // video layers: the file itself is not saved, only its name (image = a still frame)
+        video: (L.videoName || L.missingVideo) ? { name: L.videoName || L.missingVideo } : undefined,
       })),
     };
     const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
@@ -107,6 +125,7 @@ const IO = {
         mode: Effects.modes[d.mode] ? d.mode : 'plain',
         params: d.params || {}, modifiers: d.modifiers || {},
       });
+      if (d.video) L.missingVideo = d.video.name;   // reconnected when the video is imported again
       Layers.ensureParams(L);
       Layers.retint(L);
       Layers.add(L);
@@ -116,7 +135,8 @@ const IO = {
     GlobalPanel.render();
     App.refresh();
     History.reset();
-    App.toast('Project opened.');
+    const missing = State.layers.filter((L) => L.missingVideo).map((L) => L.missingVideo);
+    App.toast(missing.length ? `Project opened. Import ${[...new Set(missing)].join(', ')} again to reconnect the video.` : 'Project opened.');
   },
 };
 

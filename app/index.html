@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>relic — editor</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <!-- Top bar: project (left) · history (center) · help + export (right) -->
+  <header id="topbar">
+    <div class="tb-left">
+      <a class="logo" href="/" title="relic home" style="color:inherit;text-decoration:none">relic</a>
+      <span class="slash">/</span>
+      <button id="btn-project" class="ghost project-btn" title="Project menu">
+        <span id="project-name">untitled</span><svg class="chev" viewBox="0 0 16 16"><path d="M4.5 6.5L8 10l3.5-3.5"/></svg>
+      </button>
+      <span id="save-state" class="save-state"></span>
+    </div>
+    <div class="tb-center">
+      <button id="btn-undo" class="icon-btn" title="Undo (Ctrl+Z)" disabled>
+        <svg viewBox="0 0 20 20"><path d="M7 5L3.5 8.5 7 12M4 8.5h8a4 4 0 010 8h-2"/></svg>
+      </button>
+      <button id="btn-redo" class="icon-btn" title="Redo (Ctrl+Shift+Z)" disabled>
+        <svg viewBox="0 0 20 20"><path d="M13 5l3.5 3.5L13 12M16 8.5H8a4 4 0 000 8h2"/></svg>
+      </button>
+    </div>
+    <div class="tb-right">
+      <button id="btn-help" class="outline" title="Keyboard shortcuts and help">?</button>
+      <button id="btn-export" class="primary-light" title="Export (E)">Export</button>
+    </div>
+    <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime,.mp4,.m4v,.webm,.mov" multiple hidden>
+    <input type="file" id="project-input" accept=".json,application/json" hidden>
+  </header>
+
+  <!-- Left: layers -->
+  <aside id="left">
+    <div class="panel-head">
+      <span>Layers</span>
+      <button id="btn-import" class="small-btn">+ Import</button>
+    </div>
+    <div id="layers"></div>
+    <div class="panel-foot">Top of the list = front of the poster.<br>Drag to reorder.</div>
+  </aside>
+
+  <!-- Middle: canvas -->
+  <main id="stage">
+    <div id="plate-caption"><em>Plate 001</em><span id="plate-size"></span></div>
+    <div id="dropzone">
+      <div class="dz-title">Drop images or videos here</div>
+      <div class="dz-sub">PNG, JPG, MP4 or WebM · each file becomes a layer</div>
+      <button id="dz-import" class="primary-light">Import files</button>
+      <button id="dz-example" class="link">or open the example project</button>
+    </div>
+    <div id="playback">
+      <button id="btn-play" class="play" title="Pause / play (Space)"></button>
+      <span id="pb-time">0.0 / 8.0 s</span>
+      <canvas id="pb-curve" width="320" height="48" title="Signal strength over one loop — click to jump"></canvas>
+      <span id="pb-snr">SNR — dB</span>
+    </div>
+    <div id="zoom-label"></div>
+  </main>
+
+  <!-- Right: inspector (Layer / Canvas) -->
+  <aside id="right">
+    <div class="scope-tabs" role="tablist">
+      <button id="tab-layer" role="tab">Layer</button>
+      <button id="tab-poster" role="tab">Canvas</button>
+    </div>
+    <div id="inspector"></div>
+  </aside>
+
+  <!-- Pop-ups, menus and dialogs are added here -->
+  <div id="overlay-root"></div>
+  <div id="toast"></div>
+
+  <!-- Opening screen (runs first, while the app loads underneath) -->
+  <script src="/js/splash.js"></script>
+
+  <!-- Libraries (stored locally, no internet needed) -->
+  <script src="/libs/p5.min.js"></script>
+  <script src="/libs/mp4-muxer.js"></script>
+
+  <!-- App: order matters (state → effects → UI → main) -->
+  <script src="/js/state.js"></script>
+  <script src="/js/color.js"></script>
+  <script src="/js/effects/registry.js"></script>
+  <script src="/js/layers.js"></script>
+  <script src="/js/video.js"></script>
+  <script src="/js/effects/plain.js"></script>
+  <script src="/js/effects/particles.js"></script>
+  <script src="/js/effects/sstv.js"></script>
+  <script src="/js/effects/waterfall.js"></script>
+  <script src="/js/effects/ascii.js"></script>
+  <script src="/js/effects/constellation.js"></script>
+  <script src="/js/effects/quantize.js"></script>
+  <script src="/js/effects/radar.js"></script>
+  <script src="/js/effects/halo.js"></script>
+  <script src="/js/effects/interference.js"></script>
+  <script src="/js/effects/grain.js"></script>
+  <script src="/js/effects/ghosting.js"></script>
+  <script src="/js/effects/packetloss.js"></script>
+  <script src="/js/effects/track.js"></script>
+  <script src="/js/effects/blocks.js"></script>
+  <script src="/js/effects/linescreen.js"></script>
+  <script src="/js/renderer.js"></script>
+  <script src="/js/io.js"></script>
+  <script src="/js/export.js"></script>
+  <script src="/js/ui/controls.js"></script>
+  <script src="/js/ui/thumbs.js"></script>
+  <script src="/js/ui/popovers.js"></script>
+  <script src="/js/ui/panels.js"></script>
+  <script src="/js/ui/help.js"></script>
+  <script src="/js/history.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

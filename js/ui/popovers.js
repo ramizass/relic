@@ -205,7 +205,7 @@ const ExportDialog = {
     const W = State.canvas.w, H = State.canvas.h, sec = State.signal.loopSeconds;
     Controls.segmented(opt, 'Format', [['Image · PNG', 'png'], ['Video · MP4', 'mp4']], o.format, (v) => { o.format = v; update(); });
     Controls.segmented(opt, 'Size', [[`${W} × ${H}`, 1], [`${W * 2} × ${H * 2}`, 2]], o.scale, (v) => { o.scale = v; update(); });
-    const len = Controls.segmented(opt, 'Length', [1, 2, 3].map((n) => [`${n} loop${n > 1 ? 's' : ''} · ${n * sec} s`, n]), o.loops, (v) => { o.loops = v; update(); });
+    const len = Controls.segmented(opt, 'Length', [1, 2, 3].map((n) => [`${n} loop${n > 1 ? 's' : ''} · ${+(n * sec).toFixed(1)} s`, n]), o.loops, (v) => { o.loops = v; update(); });
     const summary = Controls.el('div', 'summary');
     const hint = Controls.el('div', 'helper');
     hint.style.marginTop = '0';

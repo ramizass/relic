@@ -44,8 +44,9 @@ const Palette = {
   // (or kept in original colors when usePalette is off), times brightness.
   // keyBlack: dark pixels become transparent (brightness → opacity), so
   // artwork drawn on black can sit on any background color.
-  tint(p, w, h, usePalette, gain, keyBlack) {
-    const out = createImage(w, h);
+  // reuse: an image of the same size to draw into (video layers re-tint every frame)
+  tint(p, w, h, usePalette, gain, keyBlack, reuse) {
+    const out = reuse && reuse.width === w && reuse.height === h ? reuse : createImage(w, h);
     out.loadPixels();
     const o = out.pixels, lut = this.lut;
     for (let i = 0; i < p.length; i += 4) {

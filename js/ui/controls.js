@@ -193,6 +193,7 @@ const Controls = {
     for (const [key, spec] of Object.entries(schema)) {
       if (spec.type === 'select') this.select(parent, obj, key, spec.label, spec.options, onChange);
       else if (spec.type === 'check') this.toggle(parent, obj, key, spec.label, onChange);
+      else if (spec.type === 'color') this.color(parent, obj, key, spec.label, () => { if (onChange) onChange(); History.commitSoon(); });
       else this.slider(parent, obj, key, spec, onChange);
     }
   },

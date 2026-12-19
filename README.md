@@ -19,12 +19,13 @@ telecommunications: SNR, SSTV, radar phosphor, spectrum waterfalls, QAM, multipa
 found in 1964 as stubborn noise in a Bell Labs radio antenna. Every image in relic is
 treated the same way: a signal that survives the noise, faint but still there.
 
-Import images, give each layer its own effect, export PNG or MP4. No coding needed.
+Import images or videos, give each layer its own effect, export PNG or MP4. No coding needed.
 
 ## How to run (Windows + VS Code)
 
 1. VS Code → **File → Open Folder** → select the `relic` folder.
 2. Right-click `index.html` → **Open with Live Server** (extension by Ritwick Dey).
+   This opens the website; the editor is at `/app/` (click **Open relic**).
 3. Use **Chrome or Edge** (needed for MP4 export).
 
 > Don't double-click `index.html` (a `file://` address): the browser blocks reading
@@ -118,9 +119,14 @@ versions (releak, afterglow, tech-des) open normally.
 ## File structure
 
 ```
-index.html              page layout
-css/app.css             styling
-fonts/                  Space Grotesk, IBM Plex Mono, Barlow Condensed, Instrument Serif (OFL)
+index.html              website: Welcome page
+gallery/ guide/ about/  website: the other pages (index.html in each)
+site/                   website styling (site.css), script (site.js), images and videos
+favicon.svg             the relic mark, used as the browser icon
+app/index.html          the editor: page layout
+css/app.css             the editor: styling
+js/video.js             video layers (picture only, no sound)
+fonts/                  Instrument Sans, Space Grotesk, IBM Plex Mono, Barlow Condensed, Instrument Serif (OFL)
 js/state.js             the project data (canvas, palette, signal, layers)
 js/color.js             palette ramp + layer tinting
 js/layers.js            create / move / fit layers
@@ -134,6 +140,9 @@ js/effects/ascii.js     render mode: ASCII / teletype
 js/effects/constellation.js  render mode: Constellation (QAM)
 js/effects/quantize.js  render mode: Quantization (ADC)
 js/effects/radar.js     render mode: Radar sweep (PPI)
+js/effects/track.js     render mode: Target track
+js/effects/blocks.js    render mode: Resource blocks
+js/effects/linescreen.js modifier: Line screen
 js/effects/packetloss.js modifier: Packet loss
 js/effects/interference.js overlay: Interference / moiré
 js/effects/ghosting.js  modifier: Multipath ghosting

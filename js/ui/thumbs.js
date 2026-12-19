@@ -12,6 +12,8 @@ const EFFECT_INFO = {
   ascii:         { name: 'ASCII',         desc: 'Rebuilt from text characters',          helper: 'Brightness is drawn with characters, like a teletype.' },
   constellation: { name: 'Constellation', desc: 'Points snap to a QAM grid',             helper: 'Each cell becomes a QAM symbol; noise scatters the points.' },
   quantize:      { name: 'Quantize',      desc: 'Fewer levels, stepped like an ADC',     helper: 'Fewer brightness levels when the signal is weak.' },
+  track:         { name: 'Target track',  desc: 'Boxes lock onto bright areas',          helper: 'Bright areas are tracked with boxes, like a track-while-scan radar. Weak signal: jitter and false tracks.' },
+  blocks:        { name: 'Resource blocks', desc: 'A 5G grid lights up in blocks',     helper: 'Blocks over bright areas light up like an LTE / 5G scheduler. Weak signal: a busier, restless grid.' },
   radar:         { name: 'Radar',         desc: 'Revealed by a rotating sweep',          helper: 'A radar beam sweeps around and leaves a fading trail.' },
 };
 
@@ -51,6 +53,20 @@ const Thumbs = {
       rows.forEach((r, i) => {
         s += `<text x="${w / 2}" y="${h / 2 + (i - 2) * fs * 1.1 + fs * 0.35}" font-family="IBM Plex Mono, monospace" font-size="${fs.toFixed(1)}" fill="${R}" text-anchor="middle" xml:space="preserve">${r}</text>`;
       });
+    } else if (kind === 'blocks') {
+      const c = h / 6;
+      s = `<circle cx="${w / 2}" cy="${h / 2}" r="${h * 0.36}" fill="#55524B"/>`;
+      for (const [q, r, f] of [[-2, -2, 1], [-1, -2, 1], [0, -1, 0], [-1, 0, 1], [1, 0, 1], [1, 1, 0], [-2, 1, 1]]) {
+        const X = w / 2 + q * c, Y = h / 2 + r * c;
+        s += f ? `<rect x="${X}" y="${Y}" width="${c}" height="${c}" fill="${R}" opacity="0.85"/>` : `<rect x="${X}" y="${Y}" width="${c}" height="${c}" fill="none" stroke="#B8B2A6" stroke-width="1"/>`;
+      }
+    } else if (kind === 'track') {
+      const boxes = [[0.3, 0.2, 0.4, 0.6], [0.36, 0.28, 0.12, 0.16], [0.52, 0.48, 0.1, 0.14], [0.62, 0.22, 0.14, 0.12], [0.2, 0.6, 0.08, 0.1]];
+      s = `<circle cx="${w / 2}" cy="${h / 2}" r="${h * 0.3}" fill="#2A0B08"/>`;
+      for (const [x, y, bw, bh] of boxes) {
+        const X = w / 2 - h * 0.5 + x * h, Y = y * h;
+        s += `<rect x="${X}" y="${Y}" width="${bw * h}" height="${bh * h}" fill="none" stroke="${R}" stroke-width="1"/><rect x="${X + bw * h / 2 - 1}" y="${Y + bh * h / 2 - 1}" width="2" height="2" fill="${R}"/>`;
+      }
     } else if (kind === 'constellation') {
       for (const a of [-3, -1, 1, 3]) for (const b of [-3, -1, 1, 3]) {
         const cx = w / 2 + a * h * 0.11, cy = h / 2 + b * h * 0.11;

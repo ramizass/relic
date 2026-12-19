@@ -2,112 +2,134 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>relic</title>
-  <link rel="stylesheet" href="css/app.css">
+  <meta name="description" content="relic is a free browser tool that turns layered artwork into signal-driven motion posters. Export PNG and MP4.">
+  <meta name="theme-color" content="#ff4a32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/instrument-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site/site.css">
 </head>
 <body>
-  <!-- Top bar: project (left) · history (center) · help + export (right) -->
-  <header id="topbar">
-    <div class="tb-left">
-      <span class="logo">relic</span>
-      <span class="slash">/</span>
-      <button id="btn-project" class="ghost project-btn" title="Project menu">
-        <span id="project-name">untitled</span><svg class="chev" viewBox="0 0 16 16"><path d="M4.5 6.5L8 10l3.5-3.5"/></svg>
-      </button>
-      <span id="save-state" class="save-state"></span>
-    </div>
-    <div class="tb-center">
-      <button id="btn-undo" class="icon-btn" title="Undo (Ctrl+Z)" disabled>
-        <svg viewBox="0 0 20 20"><path d="M7 5L3.5 8.5 7 12M4 8.5h8a4 4 0 010 8h-2"/></svg>
-      </button>
-      <button id="btn-redo" class="icon-btn" title="Redo (Ctrl+Shift+Z)" disabled>
-        <svg viewBox="0 0 20 20"><path d="M13 5l3.5 3.5L13 12M16 8.5H8a4 4 0 000 8h2"/></svg>
-      </button>
-    </div>
-    <div class="tb-right">
-      <button id="btn-help" class="outline" title="Keyboard shortcuts and help">?</button>
-      <button id="btn-export" class="primary-light" title="Export (E)">Export</button>
-    </div>
-    <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp" multiple hidden>
-    <input type="file" id="project-input" accept=".json,application/json" hidden>
+  <div class="hero on-red">
+  <header class="wrap site-header">
+    <a class="logo" href="/" aria-label="relic home"><img src="/site/img/logo.svg" alt="relic" width="100" height="30"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/gallery/">Gallery</a>
+      <a href="/guide/">Guide</a>
+      <a href="/about/">About</a>
+      <a class="btn sm" href="/app/">Open relic</a>
+    </nav>
   </header>
+    <div class="wrap hero-content">
+      <div class="hero-text">
+        <p class="label ink">Signal effects for artwork</p>
+        <h1>Turn your artwork into a signal motion.</h1>
+        <p class="intro">relic is a free tool that runs in your browser. Stack your image layers, give each one an effect borrowed from radio and television (noise, scan lines, radar sweeps, halftone) and export a still poster or a looping motion poster.</p>
+        <div class="buttons">
+          <a class="btn" href="/app/">Open relic</a>
+          <a class="btn outline" href="/gallery/">See the gallery</a>
+        </div>
+        <p class="mono note">No sign-up · nothing uploaded to a server · PNG and MP4 export</p>
+      </div>
+      <img class="hero-mark" src="/site/img/mark.svg" alt="" width="440" height="440">
+    </div>
+  </div>
 
-  <!-- Left: layers -->
-  <aside id="left">
-    <div class="panel-head">
-      <span>Layers</span>
-      <button id="btn-import" class="small-btn">+ Import</button>
-    </div>
-    <div id="layers"></div>
-    <div class="panel-foot">Top of the list = front of the poster.<br>Drag to reorder.</div>
-  </aside>
+  <main>
+    <section class="demo">
+      <div class="wrap">
+        <div class="media">
+          <video src="/site/media/relic-demo.mp4" poster="/site/img/demo-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Demo of the relic editor"></video>
+        </div>
+        <p class="mono caption">Demo: a motion poster built in the relic editor, from layers to export.</p>
+      </div>
+    </section>
 
-  <!-- Middle: canvas -->
-  <main id="stage">
-    <div id="plate-caption"><em>Plate 001</em><span id="plate-size"></span></div>
-    <div id="dropzone">
-      <div class="dz-title">Drop images here</div>
-      <div class="dz-sub">PNG or JPG · each file becomes a layer</div>
-      <button id="dz-import" class="primary-light">Import images</button>
-      <button id="dz-example" class="link">or open the example project</button>
-    </div>
-    <div id="playback">
-      <button id="btn-play" class="play" title="Pause / play (Space)"></button>
-      <span id="pb-time">0.0 / 8.0 s</span>
-      <canvas id="pb-curve" width="320" height="48" title="Signal strength over one loop — click to jump"></canvas>
-      <span id="pb-snr">SNR — dB</span>
-    </div>
-    <div id="zoom-label"></div>
+    <section class="section on-red">
+      <div class="wrap">
+        <h2 class="h2">Three steps, no code</h2>
+        <div class="steps">
+          <div class="step"><p class="mono">01</p><h3>Import your layers</h3><p>Drop in images or videos — a background, a subject, type. Each file becomes a layer you can move, scale and reorder.</p></div>
+          <div class="step"><p class="mono">02</p><h3>Give each layer an effect</h3><p>Pick one of 16 signal effects per layer and tune it with a few sliders. The canvas updates as you go.</p></div>
+          <div class="step"><p class="mono">03</p><h3>Export a poster</h3><p>Save a still PNG, or a looping MP4 motion poster ready for Instagram and portfolios.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="effects-head">
+          <h2 class="h2">16 effects, each borrowed from telecommunications</h2>
+          <a class="link" href="/guide/#effects">Read the guide →</a>
+        </div>
+        <div class="fx-grid">
+          <div class="fx-cell"><b>SSTV scan</b><span>slow-scan television</span></div>
+          <div class="fx-cell"><b>Radar sweep</b><span>PPI radar display</span></div>
+          <div class="fx-cell"><b>Waterfall</b><span>spectrum analyser</span></div>
+          <div class="fx-cell"><b>Constellation</b><span>QAM modulation</span></div>
+          <div class="fx-cell"><b>Quantization</b><span>analog-to-digital converter</span></div>
+          <div class="fx-cell"><b>Packet loss</b><span>networks</span></div>
+          <div class="fx-cell"><b>Multipath ghosting</b><span>radio echoes</span></div>
+          <div class="fx-cell"><b>Interference</b><span>two wave sources</span></div>
+          <div class="fx-cell"><b>Halo</b><span>antenna radiation pattern</span></div>
+          <div class="fx-cell"><b>Particles</b><span>signal versus noise</span></div>
+          <div class="fx-cell"><b>ASCII</b><span>teletype printers</span></div>
+          <div class="fx-cell"><b>Grain</b><span>sensor noise</span></div>
+          <div class="fx-cell"><b>Plain</b><span>the clean signal</span></div>
+          <div class="fx-cell"><b>Target track</b><span>track-while-scan radar</span></div>
+          <div class="fx-cell"><b>Resource blocks</b><span>LTE and 5G scheduling</span></div>
+          <div class="fx-cell"><b>Line screen</b><span>CRT aperture grille</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap idea">
+        <div class="stack">
+          <p class="label red">The idea</p>
+          <h2 class="h2">One loop, one signal-to-noise ratio</h2>
+          <p class="body">Every effect follows one shared signal-to-noise ratio (SNR) that rises and falls once per loop. When it is low, the image breaks into noise. When it is high, it comes back into focus. That is why every relic motion poster loops without a seam.</p>
+        </div>
+        <div class="snr-chart">
+          <svg viewBox="0 0 520 200" role="img" aria-label="SNR rises from noise to focus and falls back once per loop">
+            <line x1="20" y1="170" x2="500" y2="170" stroke="#bdb6a6" stroke-width="1.5"/>
+            <line x1="20" y1="30" x2="500" y2="30" stroke="#d3cdbf" stroke-width="1" stroke-dasharray="4 6"/>
+            <path d="M20 170 C 140 170, 140 30, 260 30 S 380 170, 500 170" fill="none" stroke="#c8301b" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="260" cy="30" r="6" fill="#c8301b"/>
+          </svg>
+          <div class="axis"><span>0 s · noise</span><span>focus</span><span>loop end · noise</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section why">
+      <div class="wrap stack">
+        <p class="label">Why “relic”</p>
+        <p class="quote">Relic radiation is the faint glow left over from the Big Bang, first found in 1964 as stubborn noise in a Bell Labs radio antenna. Every image in relic is treated the same way: a signal that survives the noise.</p>
+        <a class="link" href="/about/">More about relic →</a>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="wrap">
+        <h2>Make your first motion poster.</h2>
+        <a class="btn" href="/app/">Open relic</a>
+      </div>
+    </section>
   </main>
 
-  <!-- Right: inspector (Layer / Canvas) -->
-  <aside id="right">
-    <div class="scope-tabs" role="tablist">
-      <button id="tab-layer" role="tab">Layer</button>
-      <button id="tab-poster" role="tab">Canvas</button>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="credit"><img src="/site/img/logo.svg" alt="relic" width="66" height="20"><span>Made by Ramiza Sankaradewa</span></div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/gallery/">Gallery</a>
+        <a href="/guide/">Guide</a>
+        <a href="/about/">About</a>
+        <a href="https://github.com/ramizass/relic">GitHub</a>
+      </nav>
     </div>
-    <div id="inspector"></div>
-  </aside>
-
-  <!-- Pop-ups, menus and dialogs are added here -->
-  <div id="overlay-root"></div>
-  <div id="toast"></div>
-
-  <!-- Opening screen (runs first, while the app loads underneath) -->
-  <script src="js/splash.js"></script>
-
-  <!-- Libraries (stored locally, no internet needed) -->
-  <script src="libs/p5.min.js"></script>
-  <script src="libs/mp4-muxer.js"></script>
-
-  <!-- App: order matters (state → effects → UI → main) -->
-  <script src="js/state.js"></script>
-  <script src="js/color.js"></script>
-  <script src="js/effects/registry.js"></script>
-  <script src="js/layers.js"></script>
-  <script src="js/effects/plain.js"></script>
-  <script src="js/effects/particles.js"></script>
-  <script src="js/effects/sstv.js"></script>
-  <script src="js/effects/waterfall.js"></script>
-  <script src="js/effects/ascii.js"></script>
-  <script src="js/effects/constellation.js"></script>
-  <script src="js/effects/quantize.js"></script>
-  <script src="js/effects/radar.js"></script>
-  <script src="js/effects/halo.js"></script>
-  <script src="js/effects/interference.js"></script>
-  <script src="js/effects/grain.js"></script>
-  <script src="js/effects/ghosting.js"></script>
-  <script src="js/effects/packetloss.js"></script>
-  <script src="js/renderer.js"></script>
-  <script src="js/io.js"></script>
-  <script src="js/export.js"></script>
-  <script src="js/ui/controls.js"></script>
-  <script src="js/ui/thumbs.js"></script>
-  <script src="js/ui/popovers.js"></script>
-  <script src="js/ui/panels.js"></script>
-  <script src="js/ui/help.js"></script>
-  <script src="js/history.js"></script>
-  <script src="js/main.js"></script>
+  </footer>
+  <script src="/site/site.js"></script>
 </body>
 </html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About — relic</title>
+  <meta name="description" content="Why relic is called relic, and who made it.">
+  <meta name="theme-color" content="#ff4a32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/instrument-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site/site.css">
+</head>
+<body>
+  <header class="wrap site-header">
+    <a class="logo" href="/" aria-label="relic home"><img src="/site/img/logo.svg" alt="relic" width="100" height="30"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/gallery/">Gallery</a>
+      <a href="/guide/">Guide</a>
+      <a href="/about/" aria-current="page">About</a>
+      <a class="btn sm" href="/app/">Open relic</a>
+    </nav>
+  </header>
+  <main>
+    <div class="wrap about-intro">
+      <p class="label red">About</p>
+      <h1 class="display">A signal that survives<br>the noise.</h1>
+    </div>
+
+    <section class="section tight on-red">
+      <div class="wrap row">
+        <img class="name-mark" src="/site/img/mark.svg" alt="" width="340" height="340">
+        <div class="text">
+          <p class="label">The name</p>
+          <h2 class="h3">Why “relic”</h2>
+          <p class="body">In 1964, two radio astronomers at Bell Labs could not get rid of a faint hiss in their horn antenna. It came from every direction, day and night. It turned out to be relic radiation: the glow left over from the Big Bang, still arriving after billions of years.</p>
+          <p class="body">relic treats every image the same way, as a signal that survives the noise. The logo is that idea in print: a circle rebuilt from halftone dots, the way any picture is rebuilt from samples.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="wrap row">
+        <div class="text">
+          <p class="label">The maker</p>
+          <h2 class="h3">Made by Ramiza Sankaradewa</h2>
+          <p class="body">A telecommunication engineer and visual artist from Indonesia. relic started as one poster and built in code. To make the next artwork without writing new code, the effects became a tool, and the tool became relic.</p>
+          <div class="socials">
+            <a href="https://github.com/ramizass/relic">GitHub</a>
+            <a href="https://www.linkedin.com/in/ramizasankaradewa">LinkedIn</a>
+            <a href="https://www.instagram.com/sankaradewa/">Instagram</a>
+          </div>
+        </div>
+        <div class="media portrait"><img src="/site/img/about.jpg" alt="A frame from UNYIELD, a motion poster made with relic" width="1080" height="1350" loading="lazy"></div>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="wrap split">
+        <div class="stack-sm">
+          <p class="label">Built in public</p>
+          <h2 class="h3">Every step is written down</h2>
+          <p class="body">relic is open source. The build log records how it went from a poster to a deployed web app, command by command — Git, Docker, CI/CD, the edge, security scanning — including what went wrong.</p>
+          <a class="link" href="https://github.com/ramizass/relic/tree/main/docs/build-log">Read the build log →</a>
+        </div>
+        <ul class="list">
+            <li>p5.js<span>drawing and effects</span></li>
+            <li>WebCodecs + mp4-muxer<span>MP4 export in the browser</span></li>
+            <li>Docker + Nginx<span>the container image</span></li>
+            <li>GitHub Actions + Trivy<span>build, test and security scan on every push</span></li>
+            <li>Cloudflare Workers<span>hosting on the edge</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="wrap split">
+        <div class="stack-sm">
+          <p class="label">Privacy and credits</p>
+          <h2 class="h3">Your images stay with you</h2>
+          <p class="body">relic runs entirely in your browser. Nothing you import is uploaded, and there is no account to make.</p>
+        </div>
+        <ul class="list">
+            <li>Instrument Sans, Space Grotesk, IBM Plex Mono, Barlow Condensed<span>SIL OFL 1.1</span></li>
+            <li>p5.js<span>LGPL 2.1</span></li>
+            <li>mp4-muxer<span>MIT</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="credit"><img src="/site/img/logo.svg" alt="relic" width="66" height="20"><span>Made by Ramiza Sankaradewa</span></div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/gallery/">Gallery</a>
+        <a href="/guide/">Guide</a>
+        <a href="/about/">About</a>
+        <a href="https://github.com/ramizass/relic">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/site/site.js"></script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 // =====================================================================
 // layers.js — creating and managing layers.
 //
-// A layer = one imported image + its transform + its effect settings.
+// A layer = one imported image (or video, see video.js) + its transform + its effect settings.
 // Position (x, y) is the image center, in canvas pixels.
 // scale = canvas pixels per image pixel (a 2160 px image at 0.5 → 1080 px).
 // =====================================================================
@@ -76,7 +76,7 @@ const Layers = {
     }
     const px = L.invert ? L.srcInv : L.srcOrig;
     if (px !== L.srcPx) { L.srcPx = px; L.pxVersion++; }
-    L.tinted = Palette.tint(L.srcPx, L.src.width, L.src.height, L.usePalette, L.brightness, L.keyBlack);
+    L.tinted = Palette.tint(L.srcPx, L.src.width, L.src.height, L.usePalette, L.brightness, L.keyBlack, L.video ? L.tinted : null);
     L.tintVersion++;
   },
 
@@ -129,7 +129,10 @@ const Layers = {
 
   // Copy a layer (same image, same settings), placed just above the original
   duplicate(L) {
-    const D = Layers.create(L.src, L.name + ' copy', L.dataURL);
+    const src = L.video ? VideoLayers.duplicateSource(L) : L.src;
+    const D = Layers.create(src, L.name + ' copy', L.dataURL);
+    if (L.video) VideoLayers.attach(D, L.video, L.videoName);
+    if (L.missingVideo) D.missingVideo = L.missingVideo;
     Object.assign(D, {
       visible: L.visible, x: L.x + 20, y: L.y + 20, scale: L.scale, opacity: L.opacity,
       brightness: L.brightness, usePalette: L.usePalette, invert: L.invert, keyBlack: L.keyBlack, blend: L.blend, mode: L.mode,

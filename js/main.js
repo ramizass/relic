@@ -198,9 +198,12 @@ function setup() {
   App.layoutStage();
   History.reset();
   smallScreenNotice();
+  // /app/?example opens the example project (used by the Gallery's "Open it in relic")
+  if (new URLSearchParams(location.search).has('example')) IO.openExample();
 }
 
 function draw() {
+  VideoLayers.tick();                            // copy the current video frames into their layers
   const snr = Renderer.render(pg, State.frame);
   clear();                                       // needed so a transparent background stays transparent
   image(pg, 0, 0, State.canvas.w, State.canvas.h);

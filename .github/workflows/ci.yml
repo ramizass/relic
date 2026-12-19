@@ -40,6 +40,9 @@ jobs:
           curl -fsS http://localhost:8080/ | grep -q "<title>relic</title>"
           curl -fsSI http://localhost:8080/ | grep -qi "content-security-policy"
           curl -fsSI http://localhost:8080/libs/p5.min.js | grep -qi "max-age=2592000"
+          curl -fsS http://localhost:8080/ | grep -q "<title>relic</title>"
+          curl -fsS http://localhost:8080/app/ | grep -q "editor"
+          curl -fsSI http://localhost:8080/ | grep -qi "content-security-policy"
           echo "relic is up and sends the right headers"
 
       - name: Show the container log

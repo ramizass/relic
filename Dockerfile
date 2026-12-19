@@ -14,6 +14,11 @@ COPY fonts ./fonts
 COPY projects ./projects
 COPY css ./css
 COPY js ./js
-COPY index.html ./
+COPY site ./site
+COPY app ./app
+COPY gallery ./gallery
+COPY guide ./guide
+COPY about ./about
+COPY index.html favicon.svg ./
 
 EXPOSE 80

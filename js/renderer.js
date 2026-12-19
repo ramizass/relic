@@ -57,7 +57,7 @@ const Renderer = {
       if (p && p.enabled) mods.push({ def, p });
     }
     const blend = L.blend || 'source-over';
-    if (!mods.length && blend === 'source-over') { mode.draw(L, fx); return; }
+    if (!mods.length && blend === 'source-over') { mode.draw(L, fx); this.over(mode, L, fx); return; }
 
     const buf = this.layerBuffer(fx.g);
     buf.clear();
@@ -77,6 +77,17 @@ const Renderer = {
       : (mode.blend === 'lighter' ? glowBlend() : 'source-over');
     ctx.drawImage(buf.elt, 0, 0);
     ctx.restore();
+    this.over(mode, L, fx);
+  },
+
+  // Marks a mode draws on top, after modifiers and blend (e.g. Target track boxes),
+  // so a line screen or packet loss doesn't cut through them
+  over(mode, L, fx) {
+    if (!mode.drawOver) return;
+    fx.ctx.save();
+    fx.ctx.globalCompositeOperation = 'source-over';
+    mode.drawOver(L, fx);
+    fx.ctx.restore();
   },
 
   // One reusable transparent buffer per output size
