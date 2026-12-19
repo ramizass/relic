@@ -4,7 +4,7 @@
 
 ![relic screenshot](docs/screenshot.jpg)
 
-🌐 **Live:** https://relic.sankaradewaa.workers.dev
+🌐 **Live:** https://relic.userelic.workers.dev · editor at [/app/](https://relic.userelic.workers.dev/app/)
 
 ▶ [Watch the demo](docs/relic-demo.mp4)
 

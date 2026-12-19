@@ -8,7 +8,7 @@ Give relic a public address. Until now it only ran on `localhost`, which on any 
 computer points to *that* computer. Deploying means putting relic on machines that are
 always on, have a public address and can be reached by anyone.
 
-**Live:** https://relic.sankaradewaa.workers.dev
+**Live:** https://relic.userelic.workers.dev (was `relic.sankaradewaa.workers.dev`, see "Changing the address")
 
 ## Concepts
 
@@ -163,10 +163,44 @@ no CSP errors.
 
 ## Result (part 1)
 
-- relic is public: https://relic.sankaradewaa.workers.dev (HTTPS automatic).
+- relic is public: https://relic.sankaradewaa.workers.dev (HTTPS automatic), later moved to https://relic.userelic.workers.dev.
 - Every push to `main` redeploys; failed builds never go live.
 - Deploy settings, ignored files and headers live in the repo as code.
 - Same headers and caching as the Docker + Nginx version, verified with `curl`.
+
+## Changing the address (workers.dev subdomain)
+
+A Worker's free address is `<worker name>.<account subdomain>.workers.dev`:
+
+- the **worker name** is `"name"` in `wrangler.jsonc` (and must match the name in the dashboard,
+  or Git builds fail),
+- the **account subdomain** is set once per account and applies to every Worker.
+
+I wanted a product-like name instead of my username, without buying a domain yet. A `.com` such as
+`userelic.com` costs about USD 10 a year; `workers.dev` is free and meant for personal and hobby projects.
+
+Steps:
+
+1. Dashboard → **Workers & Pages** (the list, not a single Worker) → *Account details* →
+   **Subdomain** → **Change** → `userelic`.
+2. Wait. The new name needs its own HTTPS certificate; until it exists the browser fails the TLS
+   handshake with `ERR_SSL_VERSION_OR_CIPHER_MISMATCH`. It took a few minutes.
+3. Check:
+
+```powershell
+curl.exe -I https://relic.userelic.workers.dev
+```
+
+`HTTP/1.1 200 OK` with the full security headers (CSP, `nosniff`, `X-Frame-Options`, …):
+`_headers` lives in the repo, so it moved with the Worker.
+
+| Problem | Cause | Fix |
+|---|---|---|
+| `ERR_SSL_VERSION_OR_CIPHER_MISMATCH` on the new address | certificate for the new name not issued yet | wait a few minutes, retry in a private window |
+
+Note: the old address `relic.sankaradewaa.workers.dev` stops working after the change.
+A custom domain (e.g. `userelic.com`) can be added later with a `routes` entry
+(`{ "pattern": "userelic.com", "custom_domain": true }`) without touching the workers.dev address.
 
 ## Part 2 — AWS (S3 + CloudFront)
 
