@@ -17,7 +17,8 @@ const Help = {
       <ol>
         <li><b>Import images or videos</b> (or drop them on the page). Each file becomes a layer on the left. Videos play without sound.</li>
         <li>Select a layer. In the <b>Layer</b> tab, click <b>Change</b> to pick its effect.</li>
-        <li>Switch on <b>modifiers</b> (ghosting, packet loss) for that layer if you like.</li>
+        <li>Number fields work like Figma: <b>drag left or right</b> to change a value, or <b>click</b> to type it (Shift = faster, Alt = finer, ↑ / ↓ = one step).</li>
+        <li>Switch on <b>modifiers</b> (ghosting, packet loss, line screen) for that layer if you like.</li>
         <li>Click empty canvas or the <b>Canvas</b> tab for size, palette, motion and overlays.</li>
         <li><b>Export</b> (top right) saves a PNG or a seamless MP4 loop.</li>
         <li><b>Save project</b> (project menu, Ctrl+S) keeps everything, images included, in one .relic.json file. Videos are not stored: import the same video again to reconnect it.</li>

@@ -161,7 +161,7 @@ const LayersPanel = {
 // ---------------------------------------------------------------------
 const Inspector = {
   root: null,
-  folds: new Set(),        // open fold-away sections ('Transform', 'Appearance')
+  folds: new Set(),        // open 'Advanced' groups, by effect ('adv:track', …)
   xyInputs: null,
 
   render() {
@@ -180,31 +180,20 @@ const Inspector = {
     const h = C.el('div', 'sel-header');
     h.append(C.el('div', 'title', title), C.el('div', 'sub', sub));
     root.appendChild(h);
-  },
-
-  fold(root, title, build) {
-    const open = this.folds.has(title);
-    const f = C.el('div', 'fold' + (open ? ' open' : ''));
-    f.append(C.el('span', '', title), C.svg(ICON.chevR));
-    f.addEventListener('click', () => {
-      if (this.folds.has(title)) this.folds.delete(title); else this.folds.add(title);
-      this.render();
-    });
-    root.appendChild(f);
-    if (open) build(C.section(root, '', {}));
+    this.lastHeader = h;
   },
 
   // ---------------- Layer tab ----------------
+  // Order like Figma's design panel: Transform → Appearance → Effect → Modifiers
   renderLayer(root) {
     const L = selectedLayer();
     if (!L) {
       const n = C.el('div', 'empty-note');
-      n.style.padding = '0';
       n.innerHTML = State.layers.length
         ? '<b>No layer selected</b>Click a layer in the list or on the poster to edit it.'
         : '<b>Nothing to edit yet</b>Import images or videos first. Each one becomes a layer you can give an effect.';
       root.appendChild(n);
-      const row = C.el('div');
+      const row = C.el('div', 'empty-note');
       C.button(row, 'Canvas settings →', () => App.setScope('poster'), 'link');
       root.appendChild(row);
       return;
@@ -213,42 +202,68 @@ const Inspector = {
     const kind = L.video ? `video ${L.src.width} × ${L.src.height} · ${L.video.duration.toFixed(1)} s`
       : L.missingVideo ? 'video · not connected' : `image ${L.src.width} × ${L.src.height}`;
     this.header(root, L.name, `Layer ${String(index).padStart(2, '0')} · ${kind}`);
-    if (L.missingVideo) C.helper(root, `This video is not connected, so the layer shows a still frame. Import “${L.missingVideo}” again to reconnect it.`);
+    if (L.missingVideo) C.helper(this.lastHeader, `This video is not connected, so the layer shows a still frame. Import “${L.missingVideo}” again to reconnect it.`);
 
-    // Effect card
+    // Transform — position is the offset from the canvas centre
+    const W = State.canvas.w, H = State.canvas.h;
+    const fitScale = Math.min(W / L.src.width, H / L.src.height);
+    const tr = C.panel(root, 'Transform', {
+      action: 'Fit', actionTitle: 'Centre and fit to the canvas',
+      onAction: () => { Layers.fit(L); this.render(); History.commitSoon(); },
+    });
+    const pos = {
+      get x() { return Math.round(L.x - W / 2); }, set x(v) { L.x = W / 2 + v; },
+      get y() { return Math.round(L.y - H / 2); }, set y(v) { L.y = H / 2 + v; },
+      get pct() { return Math.round((L.scale / fitScale) * 100); }, set pct(v) { L.scale = fitScale * v / 100; },
+    };
+    const tg = C.grid(tr);
+    this.xyInputs = {
+      x: C.field(tg, pos, 'x', { label: 'X (from centre)', short: 'X', min: -W, max: W, step: 1, per: 1 }),
+      y: C.field(tg, pos, 'y', { label: 'Y (from centre)', short: 'Y', min: -H, max: H, step: 1, per: 1 }),
+    };
+    C.field(tg, pos, 'pct', { label: 'Scale', min: 10, max: 400, step: 1, unit: '%' });
+
+    // Appearance
+    const ap = C.panel(root, 'Appearance');
+    const ag = C.grid(ap);
+    C.field(ag, L, 'opacity', { label: 'Opacity', min: 0, max: 1, step: 0.05 });
+    C.field(ag, L, 'brightness', { label: 'Brightness', short: 'Bright', min: 0, max: 2, step: 0.05, heavy: true }, () => Layers.retint(L));
+    C.select(ap, L, 'blend', 'Blend', LAYER_BLENDS);
+    const ag2 = C.grid(ap);
+    C.cell(ag2, L, 'usePalette', 'Palette', () => Layers.retint(L));
+    C.cell(ag2, L, 'invert', 'Invert', () => Layers.retint(L));
+    C.cell(ag2, L, 'keyBlack', 'Black → clear', () => Layers.retint(L));
+
+    // Effect
+    const mode = Effects.modes[L.mode];
+    const info = EFFECT_INFO[L.mode] || {};
+    const ef = C.panel(root, 'Effect', {
+      onAction: () => { L.params[L.mode] = Effects.defaults(mode.params); this.render(); History.commitSoon(); },
+    });
     const card = C.el('div', 'effect-card');
     const th = C.el('div', 'thumb');
     th.innerHTML = Thumbs.svg(L.mode, 44, 44);
     const txt = C.el('div', 'txt');
-    txt.append(C.el('div', 'lbl', 'EFFECT'), C.el('div', 'name', effectName(L.mode)));
-    const mods = effectSummary(L).split(' + ').slice(1);
-    if (mods.length) txt.appendChild(C.el('div', 'mods', '+ ' + mods.join(' + ')));
+    txt.append(C.el('div', 'name', effectName(L.mode)));
+    if (info.desc) txt.appendChild(C.el('div', 'mods', info.desc));
     const change = C.button(null, 'Change', () => Overlay.toggle(card, () => EffectPicker.open(L, card)));
     card.append(th, txt, change);
     card.addEventListener('click', (e) => { if (e.target === card || e.target.closest('.thumb, .txt')) change.click(); });
-    root.appendChild(card);
+    ef.appendChild(card);
+    if (info.helper) C.helper(ef, info.helper);
+    if (Object.keys(mode.params).length) C.schema(ef, mode.params, L.params[L.mode], null, PARAM_GROUPS[L.mode], this.folds, 'adv:' + L.mode);
 
-    // Effect settings
-    const info = EFFECT_INFO[L.mode] || {};
-    const mode = Effects.modes[L.mode];
-    const es = C.section(root, `${effectName(L.mode)} settings`, {
-      onAction: () => { L.params[L.mode] = Effects.defaults(mode.params); this.render(); History.commitSoon(); },
-    });
-    if (info.helper) C.helper(es, info.helper);
-    if (Object.keys(mode.params).length) C.fromSchema(es, mode.params, L.params[L.mode]);
-    else C.helper(es, 'This effect has no settings.');
-
-    // Modifiers
+    // Modifiers — only the ones switched on show their settings
     const mm = Object.entries(Effects.modifiers);
     if (mm.length) {
-      const ms = C.section(root, 'Modifiers', { cls: 'tight' });
-      C.helper(ms, 'Stack on top of the effect.');
+      const ms = C.panel(root, 'Modifiers');
       for (const [key, def] of mm) {
         const p = L.modifiers[key];
         C.toggle(ms, p, 'enabled', def.label, () => { this.render(); LayersPanel.render(); });
         if (p.enabled) {
-          const sub = C.section(ms, '', { cls: 'indent' });
-          C.fromSchema(sub, def.params, p);
+          const sub = C.el('div', 'mod-body');
+          ms.appendChild(sub);
+          C.schema(sub, def.params, p, null, PARAM_GROUPS[key], this.folds, 'adv:' + key);
           const r = C.el('div');
           C.button(r, 'Reset ' + (def.short || def.label).toLowerCase(), () => {
             L.modifiers[key] = Object.assign({ enabled: true }, Effects.defaults(def.params));
@@ -258,65 +273,21 @@ const Inspector = {
         }
       }
     }
-
-    // Transform (fold-away)
-    const W = State.canvas.w, H = State.canvas.h;
-    this.fold(root, 'Transform', (g) => {
-      const xy = C.el('div', 'xy');
-      const field = (k) => {
-        const lab = C.el('label');
-        lab.appendChild(C.el('span', '', k.toUpperCase()));
-        const inp = C.el('input');
-        inp.type = 'text';
-        inp.inputMode = 'numeric';
-        inp.value = Math.round(L[k] - (k === 'x' ? W / 2 : H / 2));
-        inp.title = 'Offset from the center, in pixels';
-        const commit = () => {
-          const v = parseFloat(inp.value);
-          if (!isNaN(v)) { L[k] = (k === 'x' ? W / 2 : H / 2) + v; History.commitSoon(); }
-          inp.value = Math.round(L[k] - (k === 'x' ? W / 2 : H / 2));
-        };
-        inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') inp.blur(); });
-        inp.addEventListener('blur', commit);
-        lab.appendChild(inp);
-        xy.appendChild(lab);
-        return inp;
-      };
-      this.xyInputs = { x: field('x'), y: field('y') };
-      g.appendChild(xy);
-      const fitScale = Math.min(W / L.src.width, H / L.src.height);
-      const sc = { pct: Math.round((L.scale / fitScale) * 100) };
-      C.slider(g, sc, 'pct', { label: 'Scale', min: 10, max: 400, step: 1, unit: '%' }, () => { L.scale = fitScale * sc.pct / 100; });
-      const r = C.el('div');
-      C.button(r, 'Fit to canvas', () => { Layers.fit(L); this.render(); History.commitSoon(); }, 'link');
-      g.appendChild(r);
-    });
-
-    // Appearance (fold-away)
-    this.fold(root, 'Appearance', (g) => {
-      C.slider(g, L, 'opacity', { label: 'Opacity', min: 0, max: 1, step: 0.05 });
-      C.slider(g, L, 'brightness', { label: 'Brightness', min: 0, max: 2, step: 0.05, heavy: true }, () => Layers.retint(L));
-      C.select(g, L, 'blend', 'Blend', LAYER_BLENDS);
-      C.toggle(g, L, 'usePalette', 'Map to palette', () => Layers.retint(L));
-      C.toggle(g, L, 'invert', 'Invert (art on white)', () => Layers.retint(L));
-      C.toggle(g, L, 'keyBlack', 'Black → transparent', () => Layers.retint(L));
-    });
   },
 
   // Called while dragging on the canvas: update only the X / Y fields
   syncPosition() {
-    const L = selectedLayer();
-    if (!L || !this.xyInputs) return;
-    this.xyInputs.x.value = Math.round(L.x - State.canvas.w / 2);
-    this.xyInputs.y.value = Math.round(L.y - State.canvas.h / 2);
+    if (!selectedLayer() || !this.xyInputs) return;
+    this.xyInputs.x._show();
+    this.xyInputs.y._show();
   },
 
   // ---------------- Canvas tab ----------------
   renderPoster(root) {
     this.header(root, 'Canvas', 'Applies to every layer');
 
-    // Canvas
-    const cv = C.section(root, 'Format', { cls: 'tight' });
+    // Format
+    const cv = C.panel(root, 'Format');
     const preset = { v: Object.keys(CANVAS_PRESETS).find((k) =>
       CANVAS_PRESETS[k][0] === State.canvas.w && CANVAS_PRESETS[k][1] === State.canvas.h) || '' };
     const opts = {};
@@ -330,14 +301,14 @@ const Inspector = {
     if (State.background.mode === 'transparent') C.helper(cv, 'PNG keeps the transparency. MP4 can’t, so it uses the palette shadow colour.');
 
     // Palette
-    const pa = C.section(root, 'Palette', { cls: 'tight' });
+    const pa = C.panel(root, 'Palette');
     const pb = C.el('button', 'palette-btn');
     pb.append(swatchesEl(State.palette), C.el('span', 'name', currentPaletteName()), C.svg(ICON.chevR));
     pb.addEventListener('click', () => Overlay.toggle(pb, () => PalettePopover.open(pb)));
     pa.appendChild(pb);
 
     // Motion
-    const mo = C.section(root, 'Motion', { cls: 'tight', onAction: () => {
+    const mo = C.panel(root, 'Motion', { onAction: () => {
       Object.assign(State.signal, { loopSeconds: 8, snrMin: 3, snrMax: 24 }); State.frame = 0; this.render(); History.commitSoon();
     } });
     const presets = { low: [16, 28], mid: [3, 24], exp: [0, 18] };
@@ -350,20 +321,28 @@ const Inspector = {
       [State.signal.snrMin, State.signal.snrMax] = presets[mp.v];
       this.render();
     });
+    const s = State.signal;
+    const snr = {   // low end can't pass the high end, and the other way round
+      get lo() { return s.snrMin; }, set lo(v) { s.snrMin = Math.min(v, s.snrMax); },
+      get hi() { return s.snrMax; }, set hi(v) { s.snrMax = Math.max(v, s.snrMin); },
+    };
+    const mg = C.grid(mo);
+    C.field(mg, snr, 'lo', { label: 'SNR at its noisiest (dB)', short: 'SNR low', min: 0, max: 30, step: 1, unit: ' dB' }, () => this.refreshPreset());
+    C.field(mg, snr, 'hi', { label: 'SNR at its clearest (dB)', short: 'SNR high', min: 0, max: 30, step: 1, unit: ' dB' }, () => this.refreshPreset());
     const vm = VideoLayers.master();
-    if (vm) C.helper(mo, `Loop length follows the longest video (${vm.name}): ${State.signal.loopSeconds.toFixed(1)} s.`);
-    else C.slider(mo, State.signal, 'loopSeconds', { label: 'Loop length', min: 2, max: 16, step: 1, unit: ' s' }, () => { State.frame = 0; });
-    this.snrRange(mo);
+    if (vm) C.helper(mo, `Loop length follows the longest video (${vm.name}): ${s.loopSeconds.toFixed(1)} s.`);
+    else C.field(mg, s, 'loopSeconds', { label: 'Loop length', short: 'Loop', min: 2, max: 16, step: 1, unit: ' s' }, () => { State.frame = 0; });
+    C.helper(mo, 'Lower SNR = noisier. The poster moves between the two values once per loop.');
 
     // Overlays
-    const ov = C.section(root, 'Overlays', { cls: 'tight' });
-    C.helper(ov, 'Drawn over (or behind) the whole poster.');
+    const ov = C.panel(root, 'Overlays');
     for (const [key, def] of Object.entries(Effects.overlays)) {
       const p = State.overlays[key];
       C.toggle(ov, p, 'enabled', def.label, () => this.render());
       if (p.enabled) {
-        const sub = C.section(ov, '', { cls: 'indent' });
-        C.fromSchema(sub, def.params, p);
+        const sub = C.el('div', 'mod-body');
+        ov.appendChild(sub);
+        C.schema(sub, def.params, p, null, PARAM_GROUPS[key], this.folds, 'adv:' + key);
         const r = C.el('div');
         C.button(r, 'Reset ' + def.label.split(' ')[0].toLowerCase(), () => {
           Object.assign(p, Effects.defaults(def.params)); this.render(); History.commitSoon();
@@ -373,34 +352,10 @@ const Inspector = {
     }
   },
 
-  // Two-thumb slider for the SNR range
-  snrRange(parent) {
-    const s = State.signal, MIN = 0, MAX = 30;
-    const wrap = C.el('div', 'slider');
-    const row = C.el('div', 'ctl-row');
-    row.appendChild(C.el('span', 'label', 'Signal (SNR)'));
-    const val = C.el('span', 'num');
-    row.appendChild(val);
-    const dual = C.el('div', 'dual');
-    const track = C.el('div', 'track'), fill = C.el('div', 'fill');
-    const a = C.el('input'), b = C.el('input');
-    for (const [inp, v] of [[a, s.snrMin], [b, s.snrMax]]) Object.assign(inp, { type: 'range', min: MIN, max: MAX, step: 1, value: v });
-    const show = () => {
-      const lo = Math.min(+a.value, +b.value), hi = Math.max(+a.value, +b.value);
-      val.textContent = `${lo} – ${hi} dB`;
-      fill.style.left = (lo / MAX * 100) + '%';
-      fill.style.width = ((hi - lo) / MAX * 100) + '%';
-    };
-    const apply = () => { s.snrMin = Math.min(+a.value, +b.value); s.snrMax = Math.max(+a.value, +b.value); show(); };
-    a.addEventListener('input', apply);
-    b.addEventListener('input', apply);
-    a.addEventListener('change', () => this.render());
-    b.addEventListener('change', () => this.render());
-    show();
-    dual.append(track, fill, a, b);
-    wrap.append(row, dual);
-    parent.appendChild(wrap);
-    C.helper(parent, 'Lower = noisier. The poster moves between these two values each loop.');
+  // Re-render once the user stops changing SNR, so the Preset menu shows "Custom" when needed
+  refreshPreset() {
+    clearTimeout(this._pt);
+    this._pt = setTimeout(() => { if (App.scope === 'poster' && !document.body.classList.contains('scrubbing')) this.render(); }, 600);
   },
 };
 

@@ -109,7 +109,7 @@ svg { display: block; }
 .scope-tabs button { flex: 1; padding: 6px 0; border-radius: 6px; color: var(--mute); font-weight: 500; }
 .scope-tabs button.on { background: #262626; color: var(--ivory); }
 .scope-tabs button:hover:not(.on) { color: var(--soft); }
-#inspector { flex: 1; overflow-y: auto; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 18px; }
+#inspector { flex: 1; overflow-y: auto; padding: 0 0 24px; display: flex; flex-direction: column; }
 #inspector::-webkit-scrollbar, #layers::-webkit-scrollbar, .pop::-webkit-scrollbar { width: 8px; }
 #inspector::-webkit-scrollbar-thumb, #layers::-webkit-scrollbar-thumb, .pop::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 4px; }
 .sel-header .title { font: 700 26px/1.05 var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -343,3 +343,49 @@ kbd { font: 11px var(--mono); color: var(--ivory); background: var(--field); bor
          background: #1a1a1a; border: 1px solid var(--line2); border-radius: 8px; padding: 8px 14px; opacity: 0; transition: opacity .25s;
          pointer-events: none; z-index: 60; color: var(--soft); }
 #toast.show { opacity: 1; }
+
+/* =====================================================================
+   Inspector sections and Figma-style fields (see js/ui/fields.js)
+   ===================================================================== */
+.sel-header { padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 8px; }
+.sel-header .helper { margin-top: 0; }
+#inspector > .empty-note { padding: 16px 16px 0; }
+.sec { padding: 14px 16px 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.sec-title { display: flex; align-items: center; justify-content: space-between; min-height: 20px;
+             font-size: 12px; font-weight: 500; color: var(--ivory); }
+.sec-title .act { color: var(--mute); font-size: 11px; padding: 2px 6px; border-radius: 4px; }
+.sec-title .act:hover { color: var(--ivory); background: var(--field); }
+.subhead { font-size: 11px; color: var(--mute); margin-top: 4px; }
+.sec .helper { margin-top: 0; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+
+.fld { position: relative; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px;
+       background: var(--field); border: 1px solid transparent; border-radius: 6px;
+       cursor: ew-resize; user-select: none; overflow: hidden; }
+.fld:hover, .fld.active { border-color: var(--line2); }
+.fld.editing { border-color: var(--red); background: #0a0a0a; cursor: text; }
+.fld-label { flex: 1; min-width: 0; color: var(--mute); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fld-input { flex: none; padding: 0; border: 0; outline: none; background: none; text-align: right;
+             font: 11px var(--mono); color: var(--ivory); cursor: inherit; }
+.fld.editing .fld-input { cursor: text; }
+.fld-bar { position: absolute; left: 0; bottom: 0; height: 2px; background: rgba(239, 233, 220, .28); pointer-events: none; }
+.fld.editing .fld-bar { display: none; }
+body.scrubbing, body.scrubbing * { cursor: ew-resize !important; user-select: none !important; }
+
+.fld.cell { cursor: pointer; }
+.fld.cell input { display: none; }
+.fld.cell .switch { transform: scale(.85); transform-origin: right center; }
+.fld.cell input:checked + .switch { background: var(--red); }
+.fld.cell input:checked + .switch::after { left: 14px; }
+
+.sec .select-row .label, .sec .color-row .label { color: var(--mute); font-size: 11px; }
+.sec .select-row .label { width: 72px; }
+.sec select { padding: 5px 28px 5px 8px; }
+
+.adv { display: flex; align-items: center; gap: 4px; color: var(--mute); font-size: 11px; margin-top: 4px; width: fit-content; }
+.adv:hover { color: var(--soft); }
+.adv .chev { width: 12px; height: 12px; transition: transform .15s; }
+.adv.open .chev { transform: rotate(90deg); }
+
+.mod-body { display: flex; flex-direction: column; gap: 8px; padding: 2px 0 6px 12px; border-left: 1px solid var(--line); margin-left: 2px; }
+.sec .toggle .label { color: var(--soft); }
