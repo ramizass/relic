@@ -335,9 +335,9 @@ kbd { font: 11px var(--mono); color: var(--ivory); background: var(--field); bor
 #small-screen button { margin-top: 10px; }
 
 /* --- Splash screen --- */
-#splash { position: fixed; inset: 0; z-index: 1000; background: #000; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-.splash-word { font: 700 clamp(56px, 9vw, 128px)/1 var(--display); color: var(--ivory); letter-spacing: .01em; opacity: 0; user-select: none; }
-#splash .splash-skip { position: absolute; right: 22px; bottom: 18px; color: #3a3a3a; letter-spacing: .12em; font-family: var(--mono); font-size: 11px; }
+#splash { position: fixed; inset: 0; z-index: 1000; background: #efe9dc; cursor: pointer; }
+#splash canvas { display: block; }
+#splash .splash-skip { position: absolute; right: 22px; bottom: 18px; color: #8d877b; letter-spacing: .12em; font-family: var(--mono); font-size: 11px; }
 
 #toast { position: fixed; left: calc(var(--left) + (100vw - var(--left) - var(--right)) / 2); top: calc(var(--top) + 14px); transform: translateX(-50%);
          background: #1a1a1a; border: 1px solid var(--line2); border-radius: 8px; padding: 8px 14px; opacity: 0; transition: opacity .25s;
