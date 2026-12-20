@@ -19,6 +19,6 @@ COPY app ./app
 COPY gallery ./gallery
 COPY guide ./guide
 COPY about ./about
-COPY index.html favicon.svg ./
+COPY index.html favicon.svg robots.txt sitemap.xml ./
 
 EXPOSE 80

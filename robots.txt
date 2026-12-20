@@ -1,0 +1,5 @@
+# relic — https://relic.userelic.workers.dev
+User-agent: *
+Allow: /
+
+Sitemap: https://relic.userelic.workers.dev/sitemap.xml
