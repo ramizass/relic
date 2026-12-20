@@ -1,4 +1,4 @@
-FROM nginx:stable-alpine
+FROM nginx:stable-alpine@sha256:<digest-mu>
 LABEL org.opencontainers.image.source="https://github.com/ramizass/relic"
 
 # Pull in security fixes released after the base image was built
