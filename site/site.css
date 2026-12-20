@@ -120,11 +120,10 @@ p, h1, h2, h3 { margin: 0; }
 .demo .media { aspect-ratio: 16 / 9; }
 
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 24px; }
-.step { border-top: 1px solid var(--rule); padding-top: 20px; }
+.step { padding-top: 8px; }
 .step > * + * { margin-top: 14px; }
 .step h3 { font-weight: 500; font-size: 24px; line-height: 1.2; }
 .step p { font-size: 16px; line-height: 1.6; }
-.on-red .step { border-top-color: var(--ink); }
 .on-red .step .mono, .on-red .step p { color: var(--ink); }
 
 .effects-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
@@ -231,7 +230,13 @@ p, h1, h2, h3 { margin: 0; }
   .fx-grid { grid-template-columns: repeat(2, 1fr); }
   .effects-head, .submit-row { flex-direction: column; align-items: flex-start; }
   .guide { grid-template-columns: 1fr; gap: 32px; }
-  .side-nav { position: static; }
+  .side-nav { position: static; display: flex; gap: 8px; overflow-x: auto; padding: 0 0 4px; margin: 0 calc(-1 * var(--pad)); padding-left: var(--pad); padding-right: var(--pad); scrollbar-width: none; }
+  .side-nav::-webkit-scrollbar { display: none; }
+  .side-nav > * + * { margin-top: 0; }
+  .side-nav .label { display: none; }
+  .side-nav a { flex: none; padding: 8px 14px; border: 1px solid var(--card-line); border-radius: 999px; font-size: 14px; background: var(--card); }
+  .side-nav a.on { border-color: var(--ink); }
+  .guide-content section { scroll-margin-top: 16px; }
   .row { flex-direction: column; align-items: flex-start; }
   .name-mark { width: 200px; }
   .portrait { width: 100%; max-width: 340px; }
