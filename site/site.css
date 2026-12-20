@@ -64,6 +64,8 @@ p, h1, h2, h3 { margin: 0; }
 .body { font-size: 18px; line-height: 1.65; color: var(--sub); }
 .link { font-weight: 500; font-size: 16px; color: var(--red-text); text-decoration: none; }
 .link:hover { text-decoration: underline; }
+p + .link { display: inline-block; margin-top: 28px; }
+.credit a { display: flex; }
 .stack > * + * { margin-top: 20px; }
 .stack-sm > * + * { margin-top: 18px; }
 
@@ -95,6 +97,7 @@ p, h1, h2, h3 { margin: 0; }
 .site-footer .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 40px; padding-bottom: 40px; }
 .credit { display: flex; align-items: center; gap: 16px; font-size: 14px; color: var(--mute); }
 .credit img { height: 20px; width: auto; }
+.credit span { margin-top: 10px; } /* sits the text on the logo's baseline */
 .footer-links { display: flex; gap: 24px; }
 .footer-links a { font-size: 14px; color: var(--sub); text-decoration: none; }
 .footer-links a:hover { color: var(--ink); }
