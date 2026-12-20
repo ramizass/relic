@@ -43,6 +43,7 @@
         <nav class="side-nav" aria-label="On this page">
           <p class="label">On this page</p>
           <a href="#getting-started" class="on">Getting started</a>
+          <a href="#images">Choosing images</a>
           <a href="#snr">The SNR loop</a>
           <a href="#effects">Effects</a>
           <a href="#export">Export</a>
@@ -57,14 +58,34 @@
           <div class="g-step"><span class="num">4</span><div><h3>Set the canvas</h3><p>The Canvas tab holds the background, motion style, loop length, SNR range and overlays for the whole poster.</p></div></div>
           </section>
 
+          <section id="images">
+            <p class="label">02 · Choosing images</p>
+            <h2 class="h3">Any photo works. Cut-outs make the best posters.</h2>
+            <p class="body">relic is built around layers, so it does its best work when the subject and the background are separate images. Effects such as Particles, Target track, ASCII or Halftone read the shape and brightness of a layer: on a cut-out they follow the subject; on a full photo they also spend themselves on the sky and the walls.</p>
+            <div class="cards">
+              <article class="card">
+                <h3>A full photo</h3>
+                <p class="from">quick results</p>
+                <p>Use it as it is, with an effect that treats the whole picture: Duotone, Halftone print, Slow zoom, VHS, Line screen or Grain.</p>
+              </article>
+              <article class="card">
+                <h3>Cut-out layers</h3>
+                <p class="from">the best posters</p>
+                <p>Import the subject as a transparent PNG and the background as its own layer, then give each one a different effect, for example Particles on a figure and Waterfall behind it.</p>
+              </article>
+            </div>
+            <div class="g-step"><span class="num">→</span><div><h3>How to cut out a subject</h3><p>Photoshop: <em>Remove Background</em> in the Properties panel. Canva: <em>BG Remover</em>. On a phone: press and hold the subject in the Photos app (iPhone) or Gallery (Android) and copy it. Save the result as a PNG to keep the transparency. Note that web tools such as remove.bg upload your image to their servers; relic itself never does.</p></div></div>
+            <div class="g-step"><span class="num">→</span><div><h3>Artwork on black or white</h3><p>Drawn on black: switch on <em>Black → clear</em> in the layer's Appearance, and the black turns transparent. Drawn on white: switch on <em>Invert</em> first, then <em>Black → clear</em>. Invert flips the artwork's colours too, so switch on <em>Palette</em> to colour it again.</p></div></div>
+          </section>
+
           <section id="snr">
-            <p class="label">02 · The SNR loop</p>
+            <p class="label">03 · The SNR loop</p>
             <h2 class="h3">One number drives every effect</h2>
             <p class="body">Signal-to-noise ratio (SNR) compares how strong a signal is with the noise around it. relic moves one shared SNR value up and down once per loop. At the low end every effect breaks the image apart; at the high end the image comes back clean. Set the low and high ends with SNR range in the Canvas tab, and the loop length in seconds.</p>
           </section>
 
           <section id="effects">
-            <p class="label">03 · Effects</p>
+            <p class="label">04 · Effects</p>
             <h2 class="h3">20 effects and where they come from</h2>
             <div class="cards">
           <article class="card">
@@ -191,7 +212,7 @@
           </section>
 
           <section id="export">
-            <p class="label">04 · Export</p>
+            <p class="label">05 · Export</p>
             <h2 class="h3">Save a still or a motion poster</h2>
             <p class="body">PNG saves the current frame at full size. MP4 records one full loop, so it repeats without a seam. MP4 uses WebCodecs, which is available in current Chrome and Edge. Everything is made in your browser; nothing is uploaded.</p>
           </section>
