@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>relic</title>
-  <meta name="description" content="relic is a free browser tool that turns layered artwork into signal-driven motion posters. Export PNG and MP4.">
+  <meta name="description" content="relic turns a photo, an artwork or a line of text into a looping video poster in minutes. Free, in your browser, no sign-up. Export PNG and MP4.">
   <meta name="theme-color" content="#ff4a32">
   <link rel="canonical" href="https://relic.userelic.workers.dev/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="relic">
-  <meta property="og:title" content="relic">
-  <meta property="og:description" content="relic is a free browser tool that turns layered artwork into signal-driven motion posters. Export PNG and MP4.">
+  <meta property="og:title" content="relic — make your images move">
+  <meta property="og:description" content="relic turns a photo, an artwork or a line of text into a looping video poster in minutes. Free, in your browser, no sign-up. Export PNG and MP4.">
   <meta property="og:url" content="https://relic.userelic.workers.dev/">
   <meta property="og:image" content="https://relic.userelic.workers.dev/site/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="relic — turn your artwork into a signal motion">
+  <meta property="og:image:alt" content="relic — make your images move">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "@id": "https://relic.userelic.workers.dev/#app", "name": "relic", "alternateName": "userelic", "url": "https://relic.userelic.workers.dev/", "applicationCategory": "DesignApplication", "operatingSystem": "Web browser (Chrome, Edge)", "description": "Free browser tool that turns layered artwork into signal-driven motion posters, with effects borrowed from telecommunications. Exports PNG and MP4.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@id": "https://relic.userelic.workers.dev/about/#ramiza"}, "image": "https://relic.userelic.workers.dev/site/img/og.jpg"}, {"@type": "Person", "@id": "https://relic.userelic.workers.dev/about/#ramiza", "name": "Ramiza Sankaradewa", "jobTitle": "Telecommunication engineer and visual artist", "nationality": "Indonesian", "url": "https://relic.userelic.workers.dev/about/", "image": "https://relic.userelic.workers.dev/site/img/about.png", "sameAs": ["https://www.linkedin.com/in/ramizasankaradewa", "https://www.instagram.com/sankaradewa/", "https://github.com/ramizass"]}]}</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -35,22 +35,75 @@
   </header>
     <div class="wrap hero-content">
       <div class="hero-text">
-        <p class="label ink">Signal effects for artwork</p>
-        <h1>Turn your artwork into a signal motion.</h1>
-        <p class="intro">relic is a free tool that runs in your browser. Stack your image layers, give each one an effect borrowed from radio and television (noise, scan lines, radar sweeps, halftone) and export a still poster or a looping motion poster.</p>
+        <p class="label ink">Free · in your browser</p>
+        <h1>Make your images move.</h1>
+        <p class="intro">relic turns a photo, an artwork or a line of text into a looping video poster in minutes, with looks borrowed from old TV, printing and radio.</p>
         <div class="buttons">
           <a class="btn" href="/app/">Open relic</a>
-          <a class="btn outline" href="/gallery/">See the gallery</a>
+          <a class="btn outline" href="/app/?example">Try a sample</a>
         </div>
-        <p class="mono note">No sign-up · nothing uploaded to a server · PNG and MP4 export</p>
+        <p class="mono note">No sign-up · nothing uploaded · PNG and MP4 export</p>
       </div>
       <img class="hero-mark" src="/site/img/mark-animated.svg" alt="" width="440" height="440">
     </div>
   </div>
 
   <main>
+    <section class="section examples" style="border-top: 0">
+      <div class="wrap">
+        <div class="effects-head">
+          <h2 class="h2">From still to moving</h2>
+          <a class="link" href="/app/?example">Try it yourself →</a>
+        </div>
+        <p class="lead" style="margin-top: 16px">Pick a look and export. Each example was made in relic in about a minute.</p>
+        <div class="ba-grid">
+          <figure class="ba">
+            <div class="ba-pair">
+              <div class="ba-item"><img src="/site/img/ex-photo-before.jpg" alt="A photo, before" width="720" height="720" loading="lazy"><span class="ba-tag">Before</span></div>
+              <div class="ba-item"><video src="/site/media/ex-photo-after.mp4" poster="/site/img/ex-photo-after.jpg" autoplay muted loop playsinline preload="metadata" aria-label="A photo with Duotone + Slow zoom"></video><span class="ba-tag on">After</span></div>
+            </div>
+            <figcaption><b>A photo</b> → Duotone + Slow zoom</figcaption>
+          </figure>
+          <figure class="ba">
+            <div class="ba-pair">
+              <div class="ba-item"><img src="/site/img/ex-poster-before.jpg" alt="A poster, before" width="720" height="720" loading="lazy"><span class="ba-tag">Before</span></div>
+              <div class="ba-item"><video src="/site/media/ex-poster-after.mp4" poster="/site/img/ex-poster-after.jpg" autoplay muted loop playsinline preload="metadata" aria-label="A poster with VHS"></video><span class="ba-tag on">After</span></div>
+            </div>
+            <figcaption><b>A poster</b> → VHS</figcaption>
+          </figure>
+          <figure class="ba">
+            <div class="ba-pair">
+              <div class="ba-item"><img src="/site/img/ex-print-before.jpg" alt="A photo, before" width="720" height="720" loading="lazy"><span class="ba-tag">Before</span></div>
+              <div class="ba-item"><video src="/site/media/ex-print-after.mp4" poster="/site/img/ex-print-after.jpg" autoplay muted loop playsinline preload="metadata" aria-label="A photo with Halftone print"></video><span class="ba-tag on">After</span></div>
+            </div>
+            <figcaption><b>A photo</b> → Halftone print</figcaption>
+          </figure>
+          <figure class="ba">
+            <div class="ba-pair">
+              <div class="ba-item"><img src="/site/img/ex-text-before.jpg" alt="A line of text, before" width="720" height="720" loading="lazy"><span class="ba-tag">Before</span></div>
+              <div class="ba-item"><video src="/site/media/ex-text-after.mp4" poster="/site/img/ex-text-after.jpg" autoplay muted loop playsinline preload="metadata" aria-label="A line of text with Halftone + Slow zoom"></video><span class="ba-tag on">After</span></div>
+            </div>
+            <figcaption><b>A line of text</b> → Halftone + Slow zoom</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2 class="h2">What people make with it</h2>
+        <div class="uses">
+          <div class="use"><h3>Instagram posts and Reels</h3><p>A still that moves stops the scroll. Export a square or 4:5 loop.</p></div>
+          <div class="use"><h3>Event and gig posters</h3><p>Print the still, post the loop: one design, both versions.</p></div>
+          <div class="use"><h3>Song and album covers</h3><p>Short loops for YouTube, Spotify Canvas and lyric videos.</p></div>
+          <div class="use"><h3>Portfolio and profile</h3><p>Show your work alive, as an MP4 or a PNG.</p></div>
+        </div>
+      </div>
+    </section>
+
     <section class="demo">
       <div class="wrap">
+        <h2 class="h2" style="margin-bottom: 32px">See the editor</h2>
         <div class="media" style="background: #0a0a0a url(/site/img/demo-poster.jpg) center / cover">
           <video src="/site/media/relic-demo.mp4" poster="/site/img/demo-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Demo of the relic editor"></video>
         </div>
@@ -72,7 +125,7 @@
     <section class="section">
       <div class="wrap">
         <div class="effects-head">
-          <h2 class="h2">20 effects, each borrowed from telecommunications</h2>
+          <h2 class="h2">20 looks, each borrowed from radio, TV and print</h2>
           <a class="link" href="/guide/#effects">Read the guide →</a>
         </div>
         <div class="fx-grid">
