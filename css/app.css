@@ -389,3 +389,8 @@ body.scrubbing, body.scrubbing * { cursor: ew-resize !important; user-select: no
 
 .mod-body { display: flex; flex-direction: column; gap: 8px; padding: 2px 0 6px 12px; border-left: 1px solid var(--line); margin-left: 2px; }
 .sec .toggle .label { color: var(--soft); }
+
+.head-btns { display: flex; gap: 6px; }
+.text-input { width: 100%; resize: vertical; min-height: 44px; font: 13px/1.4 var(--sans); color: var(--ivory);
+              background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; outline: none; }
+.text-input:focus { border-color: var(--red); background: #0a0a0a; }

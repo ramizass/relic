@@ -14,6 +14,8 @@ const EFFECT_INFO = {
   quantize:      { name: 'Quantize',      desc: 'Fewer levels, stepped like an ADC',     helper: 'Fewer brightness levels when the signal is weak.' },
   track:         { name: 'Target track',  desc: 'Boxes lock onto bright areas',          helper: 'Bright areas are tracked with boxes, like a track-while-scan radar. Weak signal: jitter and false tracks.' },
   blocks:        { name: 'Resource blocks', desc: 'A 5G grid lights up in blocks',     helper: 'Blocks over bright areas light up like an LTE / 5G scheduler. Weak signal: a busier, restless grid.' },
+  halftone:      { name: 'Halftone',      desc: 'Printed in dots, like a poster',        helper: 'The image becomes a print screen of dots. Pick original colours, the palette, or black ink on paper.' },
+  duotone:       { name: 'Duotone',       desc: 'Two colours, like a gig poster',        helper: 'Every tone becomes a mix of two colours you choose.' },
   radar:         { name: 'Radar',         desc: 'Revealed by a rotating sweep',          helper: 'A radar beam sweeps around and leaves a fading trail.' },
 };
 
@@ -53,6 +55,15 @@ const Thumbs = {
       rows.forEach((r, i) => {
         s += `<text x="${w / 2}" y="${h / 2 + (i - 2) * fs * 1.1 + fs * 0.35}" font-family="IBM Plex Mono, monospace" font-size="${fs.toFixed(1)}" fill="${R}" text-anchor="middle" xml:space="preserve">${r}</text>`;
       });
+    } else if (kind === 'halftone') {
+      const st = Math.max(5, Math.round(h / 9));
+      for (let y = st / 2; y < h; y += st) for (let x = st / 2; x < w; x += st) {
+        const d = Math.hypot(x - w / 2, y - h / 2) / (h * 0.55);
+        const r = Math.max(0, (1 - d)) * st * 0.55;
+        if (r > 0.4) s += `<circle cx="${x}" cy="${y}" r="${r.toFixed(2)}" fill="${R}"/>`;
+      }
+    } else if (kind === 'duotone') {
+      s = `<rect width="${w}" height="${h}" fill="#1f1b4d"/><circle cx="${w / 2}" cy="${h / 2}" r="${h * 0.34}" fill="#ff6b5c"/><circle cx="${w / 2 + h * 0.08}" cy="${h / 2 - h * 0.06}" r="${h * 0.16}" fill="#ffb3a8"/>`;
     } else if (kind === 'blocks') {
       const c = h / 6;
       s = `<circle cx="${w / 2}" cy="${h / 2}" r="${h * 0.36}" fill="#55524B"/>`;

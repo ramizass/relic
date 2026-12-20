@@ -199,14 +199,35 @@ const Inspector = {
       return;
     }
     const index = State.layers.length - State.layers.indexOf(L);
-    const kind = L.video ? `video ${L.src.width} × ${L.src.height} · ${L.video.duration.toFixed(1)} s`
+    const kind = L.text ? 'text' : L.video ? `video ${L.src.width} × ${L.src.height} · ${L.video.duration.toFixed(1)} s`
       : L.missingVideo ? 'video · not connected' : `image ${L.src.width} × ${L.src.height}`;
     this.header(root, L.name, `Layer ${String(index).padStart(2, '0')} · ${kind}`);
     if (L.missingVideo) C.helper(this.lastHeader, `This video is not connected, so the layer shows a still frame. Import “${L.missingVideo}” again to reconnect it.`);
 
+    // Text (text layers only) — any change re-draws the text, effects stay
+    if (L.text) {
+      const T = L.text, redraw = () => Texts.updateSoon(L);
+      const tx = C.panel(root, 'Text');
+      const ta = C.el('textarea', 'text-input');
+      ta.value = T.content;
+      ta.rows = Math.min(6, Math.max(2, T.content.split('\n').length + 1));
+      ta.addEventListener('input', () => { T.content = ta.value; redraw(); });
+      ta.addEventListener('keydown', (e) => e.stopPropagation());       // typing is not a shortcut
+      tx.appendChild(ta);
+      C.select(tx, T, 'font', 'Font', TEXT_FONTS, redraw);
+      C.select(tx, T, 'weight', 'Weight', TEXT_WEIGHTS, redraw);
+      const tg = C.grid(tx);
+      C.field(tg, T, 'size', { label: 'Size (px)', short: 'Size', min: 8, max: 600, step: 1, per: 1 }, redraw);
+      C.field(tg, T, 'tracking', { label: 'Letter spacing', short: 'Spacing', min: -0.15, max: 0.5, step: 0.01 }, redraw);
+      C.field(tg, T, 'leading', { label: 'Line height', short: 'Leading', min: 0.7, max: 2.5, step: 0.05 }, redraw);
+      C.select(tx, T, 'align', 'Align', { 'Left': 'left', 'Center': 'center', 'Right': 'right' }, redraw);
+      C.color(tx, T, 'color', 'Colour', () => { redraw(); History.commitSoon(); });
+    }
+
     // Transform — position is the offset from the canvas centre
     const W = State.canvas.w, H = State.canvas.h;
-    const fitScale = Math.min(W / L.src.width, H / L.src.height);
+    // Scale 100% = fits the canvas (images, videos) or the size it was typed at (text)
+    const fitScale = L.text ? 1 : Math.min(W / L.src.width, H / L.src.height);
     const tr = C.panel(root, 'Transform', {
       action: 'Fit', actionTitle: 'Centre and fit to the canvas',
       onAction: () => { Layers.fit(L); this.render(); History.commitSoon(); },

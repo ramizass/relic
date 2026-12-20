@@ -56,7 +56,15 @@ const PARAM_GROUPS = {
     ['Levels', ['dither', 'bitsMin', 'bitsMax']],
     ['Image', ['pixel', 'contrast', 'autoLevel']],
   ],
+  halftone: [
+    ['Screen', ['cell', 'angle', 'shape', 'size']],
+    ['Colour', ['colour', 'contrast']],
+    ['Signal', ['wobble']],
+  ],
+  duotone: [['Colours', ['shadow', 'highlight']], ['Tone', ['contrast', 'balance']]],
   // modifiers and overlays
+  zoom: [['', ['motion', 'amount', 'crop']], ['Focus', ['focusX', 'focusY']]],
+  vhs: [['Tape', ['chroma', 'wobble', 'tracking']], ['Picture', ['scanlines', 'noise']]],
   halo: [['Position', ['placement', 'x', 'y']], ['Glow', ['radius', 'intensity', 'rings']]],
   ghosting: [['Echoes', ['echoes', 'delay', 'angle']], ['Strength', ['strength', 'decay', 'snrLink']]],
   packetloss: [['Loss', ['block', 'loss', 'burst', 'steps']], ['Repair', ['drop', 'smear', 'shift']]],

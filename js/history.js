@@ -23,7 +23,7 @@ const History = {
         id: L.id, name: L.name, visible: L.visible, x: L.x, y: L.y, scale: L.scale,
         opacity: L.opacity, brightness: L.brightness, usePalette: L.usePalette,
         invert: L.invert, keyBlack: L.keyBlack, blend: L.blend,
-        mode: L.mode, params: L.params, modifiers: L.modifiers,
+        mode: L.mode, params: L.params, modifiers: L.modifiers, text: L.text,
       })),
     });
   },
@@ -75,8 +75,10 @@ const History = {
       const L = this.registry.get(s.id);
       const retint = paletteChanged || L.brightness !== s.brightness || L.usePalette !== s.usePalette ||
                      L.invert !== s.invert || L.keyBlack !== s.keyBlack;
+      const textChanged = JSON.stringify(L.text) !== JSON.stringify(s.text);
       Object.assign(L, s);
-      if (retint) Layers.retint(L);
+      if (textChanged && L.text) Texts.update(L);
+      else if (retint) Layers.retint(L);
       return L;
     });
     State.selectedId = d.selectedId;

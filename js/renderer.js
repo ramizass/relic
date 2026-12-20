@@ -57,13 +57,14 @@ const Renderer = {
       if (p && p.enabled) mods.push({ def, p });
     }
     const blend = L.blend || 'source-over';
-    if (!mods.length && blend === 'source-over') { mode.draw(L, fx); this.over(mode, L, fx); return; }
+    if (!mods.length && blend === 'source-over') { mode.draw(L, fx); this.over(mode, L, fx, mods); return; }
 
     const buf = this.layerBuffer(fx.g);
     buf.clear();
     const lfx = Object.assign({}, fx, { g: buf, ctx: buf.drawingContext });
     buf.push();
     buf.scale(fx.k);
+    for (const m of mods) if (m.def.transform) m.def.transform(lfx, m.p, L, buf.drawingContext);   // e.g. Slow zoom
     mode.draw(L, lfx);
     buf.pop();
 
@@ -77,15 +78,16 @@ const Renderer = {
       : (mode.blend === 'lighter' ? glowBlend() : 'source-over');
     ctx.drawImage(buf.elt, 0, 0);
     ctx.restore();
-    this.over(mode, L, fx);
+    this.over(mode, L, fx, mods);
   },
 
   // Marks a mode draws on top, after modifiers and blend (e.g. Target track boxes),
   // so a line screen or packet loss doesn't cut through them
-  over(mode, L, fx) {
+  over(mode, L, fx, mods) {
     if (!mode.drawOver) return;
     fx.ctx.save();
     fx.ctx.globalCompositeOperation = 'source-over';
+    for (const m of mods) if (m.def.transform) m.def.transform(fx, m.p, L, fx.ctx);   // marks follow the same move
     mode.drawOver(L, fx);
     fx.ctx.restore();
   },

@@ -244,6 +244,13 @@ function bindInput() {
 
   // --- Top bar ---
   $('btn-import').onclick = () => fileInput.click();
+  $('btn-text').onclick = async () => {
+    const L = await Texts.create();
+    Layers.add(L);
+    App.setScope('layer');
+    App.refresh();
+    History.commit();
+  };
   $('dz-import').onclick = () => fileInput.click();
   $('dz-example').onclick = () => IO.openExample();
   $('btn-undo').onclick = () => History.undo();

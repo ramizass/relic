@@ -34,7 +34,7 @@ const Layers = {
       scale: fit,
       opacity: 1,
       brightness: 1,
-      usePalette: true,      // map to the palette, or keep original colors
+      usePalette: false,     // map to the palette, or keep original colors (imports start original)
       invert: false,         // swap dark and light (for artwork drawn on white)
       keyBlack: false,       // dark pixels → transparent (for artwork drawn on black)
       blend: 'source-over',  // how the layer mixes with what is below (see LAYER_BLENDS)
@@ -133,6 +133,7 @@ const Layers = {
     const D = Layers.create(src, L.name + ' copy', L.dataURL);
     if (L.video) VideoLayers.attach(D, L.video, L.videoName);
     if (L.missingVideo) D.missingVideo = L.missingVideo;
+    if (L.text) D.text = Object.assign({}, L.text);
     Object.assign(D, {
       visible: L.visible, x: L.x + 20, y: L.y + 20, scale: L.scale, opacity: L.opacity,
       brightness: L.brightness, usePalette: L.usePalette, invert: L.invert, keyBlack: L.keyBlack, blend: L.blend, mode: L.mode,

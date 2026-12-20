@@ -82,6 +82,7 @@ const IO = {
         mode: L.mode, params: L.params, modifiers: L.modifiers,
         // video layers: the file itself is not saved, only its name (image = a still frame)
         video: (L.videoName || L.missingVideo) ? { name: L.videoName || L.missingVideo } : undefined,
+        text: L.text || undefined,          // text layers: editable again after opening
       })),
     };
     const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
@@ -126,6 +127,7 @@ const IO = {
         params: d.params || {}, modifiers: d.modifiers || {},
       });
       if (d.video) L.missingVideo = d.video.name;   // reconnected when the video is imported again
+      if (d.text) L.text = d.text;
       Layers.ensureParams(L);
       Layers.retint(L);
       Layers.add(L);

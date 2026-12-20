@@ -143,6 +143,11 @@ js/effects/radar.js     render mode: Radar sweep (PPI)
 js/effects/track.js     render mode: Target track
 js/effects/blocks.js    render mode: Resource blocks
 js/effects/linescreen.js modifier: Line screen
+js/effects/halftone.js  render mode: Halftone print
+js/effects/duotone.js   render mode: Duotone
+js/effects/zoom.js      modifier: Slow zoom
+js/effects/vhs.js       modifier: VHS
+js/text.js              text layers
 js/effects/packetloss.js modifier: Packet loss
 js/effects/interference.js overlay: Interference / moiré
 js/effects/ghosting.js  modifier: Multipath ghosting
