@@ -22,6 +22,7 @@ Each stage is also shared on LinkedIn.
 | 08 | Backend (FastAPI + MongoDB Atlas) | planned | — |
 | 09 | Security scanning (Trivy) and monitoring | part 1 done | [09-security-scanning.md](09-security-scanning.md) |
 | 10 | Kubernetes (kind / k3d), autoscaling and load tests | planned | — |
+| 11 | Branding, website, video layers and SEO | done | [11-branding-website.md](11-branding-website.md) |
 
 ## Environment
 
