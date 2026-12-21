@@ -1,6 +1,6 @@
 # 09 — Security scanning with Trivy, and pinning actions
 
-**Date:** 17 Dec 2026 · **Status:** part 1 (image scanning in CI) done; monitoring later
+**Date:** 17 Dec 2026 · **Status:** part 1 (image scanning in CI) done 17 Dec; part 2 (Dependabot and weekly scan) done 21 Dec; monitoring later
 
 ## Goal
 
@@ -164,10 +164,174 @@ Second run: `Total: 0 (HIGH: 0, CRITICAL: 0)`, all steps green, clean image publ
 - All actions pinned to commit SHAs (supply-chain hardening).
 - The image is rebuilt with the latest Alpine fixes on every build.
 
+# Part 2 — Dependabot and a weekly scan
+
+**Date:** 20–21 Dec 2026
+
+## Goal
+
+Part 1 only scans when I push. Security holes are found every week, even in code that
+has not changed, and pinned versions never update themselves. Part 2 keeps watching the
+project between pushes.
+
+## Concepts
+
+### Pinning has a cost
+
+Pinning actions to commit SHAs (part 1) stops a moved tag from sneaking in new code,
+but it also means nothing updates on its own. The base image has the same problem:
+`nginx:stable-alpine` is a moving tag, just like `v4`.
+
+### Pin the base image by digest
+
+A **digest** (`sha256:…`) is the fingerprint of one exact image. Writing the tag *and*
+the digest keeps it readable for people while Docker uses the exact image:
+
+```dockerfile
+FROM nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+```
+
+### Dependabot
+
+A GitHub bot that checks, on a schedule, whether anything I depend on has a newer
+version, and opens a pull request when it does. CI then tests the PR, and I only have to
+read and merge. It understands SHA pins (it updates the SHA and the `# vX.Y.Z` comment
+together) and image digests.
+
+### Scheduled workflow and SARIF
+
+A workflow can run on a timer with `on: schedule` and a `cron` line (always in UTC).
+**SARIF** is a standard file format for scanner results. Uploading it to GitHub turns the
+findings into a list in the **Security and quality → Code scanning** tab, instead of
+lines buried in a log.
+
+The weekly scan reports, it does not block: `exit-code: 0`, and it also lists MEDIUM
+findings. Blocking stays the job of `ci.yml` (CRITICAL and HIGH only).
+
+| | `ci.yml` | `scan.yml` |
+|---|---|---|
+| When | every push | every Monday, or by hand |
+| On findings | run fails, nothing published | run passes, findings listed |
+| Output | log | Security tab (SARIF) |
+| Severity | CRITICAL, HIGH | CRITICAL, HIGH, MEDIUM |
+
+## Steps
+
+### 1. Pin the base image by digest
+
+```powershell
+docker pull nginx:stable-alpine
+docker inspect --format='{{index .RepoDigests 0}}' nginx:stable-alpine
+```
+
+Copy the `sha256:…` part into the first line of the `Dockerfile` (see above), then test:
+
+```powershell
+docker build -t relic:test .
+```
+
+### 2. Add `.github/dependabot.yml`
+
+```yaml
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "ci"
+
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "docker"
+```
+
+Check it under **Insights → Dependency graph → Dependabot**: both ecosystems should be
+listed with a "last checked" time. Then turn on **Dependabot alerts** and **Dependabot
+security updates** in the repository settings.
+
+### 3. Find the SHA for the upload action
+
+Release page of `github/codeql-action`, latest non-pre-release: **v4.39.7**, commit
+`536ab0c`. Clicking the short hash gives the full SHA in the address bar.
+
+Trap: `git ls-remote … refs/tags/v4.39.7` returned `faf3e3d…`. That is the **tag object**
+of an annotated tag, not the commit. The commit is the line ending in `^{}` (or the hash
+on the release page). Always pin the commit.
+
+### 4. Add `.github/workflows/scan.yml`
+
+```yaml
+name: Weekly security scan
+
+on:
+  schedule:
+    - cron: "43 1 * * 1" # 08:43 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the image
+        run: docker build -t relic:scan .
+
+      - name: Scan the image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: relic:scan
+          severity: CRITICAL,HIGH,MEDIUM
+          ignore-unfixed: true
+          format: 'sarif'
+          output: trivy-results.sarif
+          exit-code: 0
+
+      - name: Upload results to GitHub Security tab
+        if: always()
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: trivy-results.sarif
+```
+
+- `security-events: write` lets the workflow write to the Security tab.
+- `workflow_dispatch` adds a **Run workflow** button, so I don't have to wait for Monday.
+- `if: always()` uploads whatever exists even if an earlier step failed.
+
+### 5. Run it by hand
+
+**Actions → Weekly security scan → Run workflow.** Run #4 went green: check out →
+build → scan → upload. The Code scanning tab switches on after the first upload.
+Note: the **Enable code scanning** button there turns on CodeQL (a scanner for the
+JavaScript itself). That is a different tool and was left for later.
+
+## Problems I hit
+
+| Problem | Cause | Fix |
+|---|---|---|
+| `failed to parse stage name … invalid reference format` | the placeholder `<digest-mu>` was pasted as is | paste the real `sha256:…` |
+| Dependabot: *additional properties ["commit message"]* | key written with a space | `commit-message` |
+| run red, *Invalid workflow file* | `if: always()` and `uses:` ended up on one line | split into two lines |
+| *Path does not exist: trivy-results.sarif* | the *Build the image* step was missing, so Trivy found no image and wrote no file | add the build step; the first red step is the real cause, later ones are knock-on effects |
+| Code scanning said *not enabled* | nothing had been uploaded yet (scheduled workflows don't run on push) | run the workflow by hand |
+
+## Result
+
+- Dependabot checks GitHub Actions and the base image every week and opens PRs.
+- Every Monday the image is rebuilt and scanned; findings land in the Security tab.
+- Base image pinned by digest, actions pinned by commit SHA.
+
 ## Next ideas
 
-- **Dependabot** for GitHub Actions: opens a pull request when a pinned action has a new
-  version, updating SHA and comment together.
-- Scheduled scan (e.g. weekly) of the published image, since new CVEs appear even when
-  the code does not change.
+- **CodeQL** for the JavaScript in the editor.
 - Monitoring (uptime checks) for the live site.
