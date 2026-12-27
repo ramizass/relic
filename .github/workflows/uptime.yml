@@ -1,0 +1,38 @@
+name: Uptime Check
+
+on:
+    schedule:
+        - cron: "*/30 * * * *" # every 30 minutes
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        env:
+            SITE: https://relic.userelic.workers.dev
+        steps:
+            - name: Every page answers 200
+              run: |
+                for path in / /app/ /gallery/ /guide/ /about/; do
+                     code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$SITE$path")
+                     echo "$path -> $code"
+                     if [ "$code" != 200 ]; then
+                         echo "::error::$path returned $code"
+                         exit 1
+                     fi
+                done
+
+            - name: The right page and headers are served
+              run: |
+                curl -fsS --max-time 15 "$SITE/" | grep -q "<title>relic</title>"
+                curl -fsSI --max-time 15 "$SITE/" | grep -qi "content-security-policy"
+                echo "Title and CSP header are there"
+
+            - name: Response time
+              run: |
+                t=$(curl -s -o /dev/null -w "%{time_total}" --max-time 15 "$SITE/")
+                echo "Home page answered in ${t}s"
