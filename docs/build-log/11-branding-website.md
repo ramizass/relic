@@ -1,6 +1,6 @@
 # 11 — Branding, website, video layers and SEO
 
-**Date:** 19–20 Dec 2026 · **Status:** done
+**Date:** 19–20 Dec 2026 · **Status:** part 1 (brand, website, video, SEO) and part 2 (made for everyone) done
 
 ## Goal
 
@@ -158,3 +158,122 @@ curl.exe -I https://relic.userelic.workers.dev/sitemap.xml
   as the opening screen, and a Figma-like inspector.
 - Link previews show the relic card; pages are in a sitemap, described with structured
   data and submitted to Google Search Console.
+
+# Part 2 — Made for everyone
+
+**Date:** 20 Dec 2026
+
+## Goal
+
+I showed relic to my mother and she didn't understand what it was for. The site talked
+like a tool for designers ("signal-driven motion posters") and the effects were all
+technical. Part 2 makes relic make sense to someone who has never opened a design app,
+without losing its signal identity.
+
+## Concepts
+
+### Show the result first
+
+People decide in seconds whether a tool is for them. A headline that names the result
+("Make your images move.") and a before → after example answer "what does it do?" before
+any explanation. The technical idea (SNR, telecom) moves further down the page for the
+people who want it.
+
+### Everyday looks next to the niche ones
+
+The signal effects are what make relic different, but nobody searches for "SSTV". The
+looks people already know (halftone print, duotone, VHS, a slow zoom) are the way in; the
+signal effects are what they discover after.
+
+### Keep the original first
+
+An import used to be recoloured by the project palette straight away. For a first-time
+user that looks like the photo broke. Now an import keeps its own colours, and the
+palette is something you choose.
+
+## Steps
+
+### 1. New effects
+
+| Effect | Type | What it does |
+|---|---|---|
+| Halftone | layer effect | dots sized by brightness, in the image's own colours, the palette, or ink on paper |
+| Duotone | layer effect | maps shadows and highlights to two colours |
+| Slow zoom | modifier | breathe, zoom in or zoom out across the loop |
+| VHS | modifier | colour bleed, tracking lines and noise |
+
+Slow zoom needed a new kind of modifier: one that moves the layer (a *transform*)
+instead of changing its pixels. The renderer applies it before the effect draws, and
+marks drawn on top (tracking boxes) follow the same transform. With 20 effects in total
+the grid on the home page now reads "20 looks, each borrowed from radio, TV and print".
+
+### 2. Text layers
+
+**+ Text** adds a text layer with a font, weight, size, colour, alignment, letter spacing and line spacing. The text
+is drawn to an image, so every effect works on it like on a picture. Text is saved in the
+project file, survives undo and redo, and is copied when a layer is duplicated.
+
+### 3. Imports keep their colours
+
+New layers start with the palette **off** (`usePalette: false`). Turning it on in
+Appearance recolours the layer as before.
+
+### 4. One type system
+
+The editor used several fonts. It now uses the website's two: **Instrument Sans** for
+interface text and **IBM Plex Mono** for numbers and labels. The hero mark on the
+Welcome page became an animated SVG (the dots fade in and out on a 6 s CSS loop), and the
+dividing lines above the three steps were removed.
+
+### 5. Guide: choosing images
+
+A new Guide section, *02 Choosing images*: when to use a full photo and when a cut-out
+subject works better, how to cut one out, and why artwork on a black or white background
+works best with most effects.
+
+### 6. A home page for non-designers
+
+| Before | After |
+|---|---|
+| "Turn your artwork into a signal motion." | **"Make your images move."** |
+| Buttons: Open relic · See the gallery | Open relic · **Try a sample** (opens the editor with an example project) |
+| Editor demo right under the hero | **From still to moving**: before → after examples (a photo with Duotone + Slow zoom, a photo with Halftone print) |
+| — | **What people make with it**: Instagram posts and Reels, event posters, song covers, portfolio |
+| "20 effects, each borrowed from telecommunications" | "20 looks, each borrowed from radio, TV and print" |
+
+The examples were rendered with relic itself: a still for *before*, a 4-second loop MP4
+for *after*. The editor demo moved down under its own heading, *See the editor*, and was
+re-recorded with the current interface (import, Duotone + Slow zoom, Halftone, Target
+track, export). The meta description and the link-preview card use the new headline.
+
+### 7. Polish
+
+- **Colour rhythm:** the home page now alternates signal red and paper: hero, examples,
+  *What people make*, editor demo, three steps, *The idea*, *Why relic*, closing call to
+  action. On red, small text uses a dark red (`#2A0D08`) instead of grey, and the SNR
+  chart became a dark panel with a red curve so it stays visible.
+- **Link spacing:** a link right after a paragraph had no gap, because inline elements
+  ignore a top margin. Such links are now `inline-block` with a 28 px gap.
+- **Footer:** the logo links back to the Welcome page, and the text sits on the logo's
+  baseline. A *Status* link goes to the public status page.
+
+## Problems I hit
+
+| Problem | Cause | Fix |
+|---|---|---|
+| A photo looked broken right after import | the palette recoloured every new layer | imports keep their colours; palette off by default |
+| Halftone "paper" looked dark | ink on paper on a dark photo is mostly ink | correct behaviour; for the example the photo was inverted first |
+| A text layer showed Scale 45% | text was fitted to the canvas like an image | text layers start at 100% |
+| Example video showed a blank frame in a screenshot | the video hadn't decoded yet when the page was captured | not a site bug; checked again after scrolling it into view |
+| "Read the build log →" sat on the paragraph | margin on an inline element has no effect | `p + .link { display: inline-block; margin-top: 28px; }` |
+| Footer text looked higher than the logo | the logo file has empty space under its letters, so centring the boxes doesn't line up the letters | moved the text down 5 px so both sit on the same baseline |
+| SNR chart disappeared on the red section | thin lines and a pale frame had too little contrast on red | dark panel, red curve, light lines |
+
+## Result
+
+- The Welcome page explains relic with its results: a plain headline, before → after
+  loops, everyday uses and a one-click sample.
+- 20 effects, including the everyday looks people search for, and text layers.
+- New imports keep their colours; one type system across the site and the editor.
+- A re-recorded editor demo that matches the current interface.
+
