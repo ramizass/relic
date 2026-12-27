@@ -1,10 +1,12 @@
 # relic — signal effects for artwork (v2.0)
 
 [![CI](https://github.com/ramizass/relic/actions/workflows/ci.yml/badge.svg)](https://github.com/ramizass/relic/actions/workflows/ci.yml)
+[![Weekly security scan](https://github.com/ramizass/relic/actions/workflows/scan.yml/badge.svg)](https://github.com/ramizass/relic/actions/workflows/scan.yml)
+[![Uptime check](https://github.com/ramizass/relic/actions/workflows/uptime.yml/badge.svg)](https://github.com/ramizass/relic/actions/workflows/uptime.yml)
 
 ![relic screenshot](docs/screenshot.jpg)
 
-🌐 **Live:** https://relic.userelic.workers.dev · editor at [/app/](https://relic.userelic.workers.dev/app/)
+🌐 **Live:** https://relic.userelic.workers.dev · editor at [/app/](https://relic.userelic.workers.dev/app/) · [status](https://stats.uptimerobot.com/Wlnfg0mFfk)
 
 ▶ [Watch the demo](docs/relic-demo.mp4)
 

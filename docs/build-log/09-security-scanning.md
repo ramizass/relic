@@ -444,5 +444,5 @@ Free account → **New monitor** → HTTP(s), `https://relic.userelic.workers.de
 
 ## Next ideas
 
-- A public UptimeRobot status page, linked from the README or the footer.
+- ~~A public status page~~ done: [relic status](https://stats.uptimerobot.com/Wlnfg0mFfk), linked from the README and the site footer.
 - CodeQL for the JavaScript in the editor.
