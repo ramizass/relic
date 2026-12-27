@@ -1,6 +1,6 @@
 # 09 — Security scanning with Trivy, and pinning actions
 
-**Date:** 17 Dec 2026 · **Status:** part 1 (image scanning in CI) done 17 Dec; part 2 (Dependabot and weekly scan) done 21 Dec; monitoring later
+**Date:** 17 Dec 2026 · **Status:** part 1 (image scanning in CI) done 17 Dec; part 2 (Dependabot and weekly scan) done 21 Dec; part 3 (security policy and uptime monitoring) done 27 Dec
 
 ## Goal
 
@@ -331,7 +331,118 @@ JavaScript itself). That is a different tool and was left for later.
 - Every Monday the image is rebuilt and scanned; findings land in the Security tab.
 - Base image pinned by digest, actions pinned by commit SHA.
 
+# Part 3 — Security policy and uptime monitoring
+
+**Date:** 27 Dec 2026
+
+## Goal
+
+Give people a safe way to report security problems, and find out when the live site
+breaks, even when I haven't pushed anything.
+
+## Concepts
+
+### A public repo needs a private door
+
+Without a policy, someone who finds a hole can only open a public issue, which shows the
+hole to everyone. **Private vulnerability reporting** adds a *Report a vulnerability*
+button that only I can see the reports from. `SECURITY.md` tells people to use it.
+
+### Synthetic monitoring
+
+CI tests the image *before* deploy. After deploy, things can still break on their own:
+the edge network, an expired or pending certificate (it happened when the subdomain
+changed), a wrong file deployed, a missing header. A **synthetic check** is a robot that
+visits the site on a timer like a real visitor and raises an alarm when something is off.
+
+Two layers, both free:
+
+| Layer | Tool | What it checks | How often |
+|---|---|---|---|
+| 1 | GitHub Actions (`uptime.yml`) | all 5 pages answer 200, the title, the CSP header, response time | every 30 min |
+| 2 | UptimeRobot | site up or down, email alert | every 5 min |
+
+Why two: GitHub's scheduled runs can start several minutes late and stop if GitHub itself
+has problems. UptimeRobot watches from outside and is more reliable for alerts; the
+Actions check looks deeper at what the page actually serves.
+
+## Steps
+
+### 1. Security policy
+
+- `SECURITY.md` in the repository root: supported versions (live site and `main`), report
+  privately (not as an issue), first reply within 7 days, and how relic is kept safe.
+- **Security and quality → Overview → Enable vulnerability reporting.**
+
+After the push, *Security policy* shows **Enabled**.
+
+### 2. Uptime check with GitHub Actions
+
+`.github/workflows/uptime.yml`:
+
+```yaml
+name: Uptime check
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # every 30 minutes
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://relic.userelic.workers.dev
+    steps:
+      - name: Every page answers 200
+        run: |
+          for path in / /app/ /gallery/ /guide/ /about/; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$SITE$path")
+            echo "$path -> $code"
+            if [ "$code" != "200" ]; then
+              echo "::error::$path returned $code"
+              exit 1
+            fi
+          done
+
+      - name: The right page and headers are served
+        run: |
+          curl -fsS --max-time 15 "$SITE/" | grep -q "<title>relic</title>"
+          curl -fsSI --max-time 15 "$SITE/" | grep -qi "content-security-policy"
+          echo "Title and CSP header are there"
+
+      - name: Response time
+        run: |
+          t=$(curl -s -o /dev/null -w "%{time_total}" --max-time 15 "$SITE/")
+          echo "Home page answered in ${t}s"
+```
+
+- `curl -w "%{http_code}"` / `"%{time_total}"` print the status code and how long the
+  answer took.
+- `::error::` turns a line into a red annotation on the run page.
+- `timeout-minutes: 5` stops a hung check.
+- Alerts: when a scheduled workflow fails, GitHub emails the person who last changed its
+  cron line. No extra setup.
+
+Run #1 by hand: all five pages `-> 200`, title and CSP found.
+
+### 3. UptimeRobot
+
+Free account → **New monitor** → HTTP(s), `https://relic.userelic.workers.dev`, every
+5 minutes, email alert. First check: **Up**, 100%.
+
+## Result
+
+- Security reports have a private channel and a written policy.
+- The live site is checked every 5 minutes from outside and every 30 minutes in depth.
+- Stage 09 is complete: scan on every push, weekly scan, Dependabot, security policy,
+  uptime monitoring.
+
 ## Next ideas
 
-- **CodeQL** for the JavaScript in the editor.
-- Monitoring (uptime checks) for the live site.
+- A public UptimeRobot status page, linked from the README or the footer.
+- CodeQL for the JavaScript in the editor.
